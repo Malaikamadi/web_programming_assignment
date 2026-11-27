@@ -5,20 +5,35 @@
  */
 
 $pageTitle = "Home | Empowering Women Through Code";
-require_once __DIR__ . '/config/db.php';
+require_once __DIR__ . '/includes/auth.php';
+require_once __DIR__ . '/includes/workshops.php';
+require_once __DIR__ . '/includes/resources.php';
 require_once __DIR__ . '/includes/icons.php';
-require_once __DIR__ . '/includes/header.php';
 
-// Fetch workshops from database
+$signedInUser = currentUser();
+
+// Fetch live open upcoming workshops and honest platform totals from database
 $workshops = [];
+$platformStats = [
+    'members'   => 0,
+    'open'      => 0,
+    'resources' => 0,
+];
 try {
     $db = getDBConnection();
-    $stmt = $db->query("SELECT * FROM `workshops` ORDER BY `id` ASC");
-    $workshops = $stmt->fetchAll();
-} catch (Exception $e) {
+    $workshops = fetchOpenWorkshops($db, $signedInUser ? $signedInUser['id'] : null);
+    $platformStats['open'] = count($workshops);
+    $platformStats['members'] = (int)$db->query("SELECT COUNT(*) FROM `users`")->fetchColumn();
+    $platformStats['resources'] = countPublishedResources($db);
+} catch (Throwable $e) {
+    error_log('[djangogirls index] ' . $e->getMessage());
     $workshops = [];
 }
+
+require_once __DIR__ . '/includes/header.php';
 ?>
+
+<main id="main-content">
 
 <!-- ==========================================================================
      HERO SECTION
@@ -63,7 +78,7 @@ try {
         </div>
         <div class="trust-item">
           <span class="trust-icon-box"><?php echo renderIcon('check', '', 11); ?></span>
-          <span>1:3 Coach Ratio</span>
+          <span>Hands-On Coding</span>
         </div>
         <div class="trust-item">
           <span class="trust-icon-box"><?php echo renderIcon('check', '', 11); ?></span>
@@ -97,12 +112,12 @@ try {
 
         <div class="visual-footer-stats">
           <div class="visual-stat-box">
-            <div class="visual-stat-number">500+</div>
-            <div class="visual-stat-label">Girls Trained in SL</div>
+            <div class="visual-stat-number"><?php echo $platformStats['open']; ?></div>
+            <div class="visual-stat-label">Open Workshops</div>
           </div>
           <div class="visual-stat-box">
             <div class="visual-stat-number">100%</div>
-            <div class="visual-stat-label">Free & Inclusive</div>
+            <div class="visual-stat-label">Free &amp; Inclusive</div>
           </div>
         </div>
       </div>
@@ -112,26 +127,26 @@ try {
 </section>
 
 <!-- ==========================================================================
-     STATS BAR SECTION
+     LIVE PLATFORM STATS BAR
      ========================================================================== -->
-<section class="stats-section">
+<section class="stats-section" aria-label="Platform statistics">
   <div class="container">
     <div class="stats-grid">
       <div class="stat-card">
-        <div class="stat-value">500+</div>
-        <div class="stat-label">Women & Girls Trained</div>
+        <div class="stat-value"><?php echo $platformStats['members']; ?></div>
+        <div class="stat-label">Registered Members</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value"><?php echo $platformStats['open']; ?></div>
+        <div class="stat-label">Open Workshops</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value"><?php echo $platformStats['resources']; ?></div>
+        <div class="stat-label">Curated Resources</div>
       </div>
       <div class="stat-card">
         <div class="stat-value">100%</div>
-        <div class="stat-label">Free Workshop Access</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value">1 : 3</div>
-        <div class="stat-label">Coach to Learner Ratio</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value">25+</div>
-        <div class="stat-label">Tech Mentors in Freetown</div>
+        <div class="stat-label">Free &amp; Beginner-Friendly</div>
       </div>
     </div>
   </div>
@@ -214,39 +229,68 @@ try {
     <div class="card-grid-3">
       <?php if (!empty($workshops)): ?>
         <?php foreach ($workshops as $workshop): ?>
-          <div class="workshop-card">
+          <div class="workshop-card" data-workshop-id="<?php echo (int)$workshop['id']; ?>">
             <span class="workshop-status-pill">
               <span style="width: 7px; height: 7px; border-radius: 50%; background: #059669;"></span>
-              <?php echo htmlspecialchars($workshop['status']); ?>
+              <?php echo e($workshop['status']); ?>
             </span>
-            <h3 class="workshop-title"><?php echo htmlspecialchars($workshop['title']); ?></h3>
+            <h3 class="workshop-title"><?php echo e($workshop['title']); ?></h3>
             <p style="font-size: 0.9rem; color: #64748b; margin-bottom: 16px; flex-grow: 1;">
-              <?php echo htmlspecialchars($workshop['description']); ?>
+              <?php echo e($workshop['description']); ?>
             </p>
             <div class="workshop-meta">
               <div class="meta-row">
                 <span style="color: var(--color-primary);"><?php echo renderIcon('calendar', '', 15); ?></span>
-                <strong><?php echo htmlspecialchars($workshop['scheduled_date']); ?></strong>
+                <strong><?php echo e(workshopDateLabel($workshop)); ?></strong>
               </div>
               <div class="meta-row">
                 <span style="color: var(--color-primary);"><?php echo renderIcon('pin', '', 15); ?></span>
-                <span><?php echo htmlspecialchars($workshop['location']); ?></span>
+                <span><?php echo e($workshop['location']); ?></span>
               </div>
               <div class="meta-row">
                 <span style="color: var(--color-primary);"><?php echo renderIcon('user-check', '', 15); ?></span>
-                <span>Lead: <?php echo htmlspecialchars($workshop['instructor']); ?></span>
+                <span>Lead: <?php echo e($workshop['instructor']); ?></span>
               </div>
             </div>
             <div>
-              <a href="register.php" class="btn btn-outline-primary btn-block btn-sm">
-                <span>Apply For This Cohort</span>
-                <?php echo renderIcon('arrow-right', '', 13); ?>
-              </a>
+              <?php if ($signedInUser !== null): ?>
+                <?php if (!empty($workshop['my_status'])): ?>
+                  <div class="workshop-card-status-row">
+                    <span class="status-pill status-<?php echo e($workshop['my_status']); ?>">
+                      <?php echo e(participationLabel($workshop['my_status'])); ?>
+                    </span>
+                    <a href="dashboard.php#workshops" class="btn btn-secondary btn-sm">View in Dashboard</a>
+                  </div>
+                <?php else: ?>
+                  <form action="workshop_register.php" method="POST">
+                    <?php echo csrfField(); ?>
+                    <input type="hidden" name="workshop_id" value="<?php echo (int)$workshop['id']; ?>">
+                    <button type="submit" class="btn btn-primary btn-block btn-sm">
+                      <span>Register for Workshop</span>
+                      <?php echo renderIcon('arrow-right', '', 13); ?>
+                    </button>
+                  </form>
+                <?php endif; ?>
+              <?php else: ?>
+                <a href="login.php" class="btn btn-outline-primary btn-block btn-sm">
+                  <span>Log In to Register</span>
+                  <?php echo renderIcon('arrow-right', '', 13); ?>
+                </a>
+              <?php endif; ?>
             </div>
           </div>
         <?php endforeach; ?>
       <?php else: ?>
-        <p style="text-align: center; grid-column: 1 / -1;">No workshops scheduled at this moment. Please check back soon!</p>
+        <div class="empty-state" style="grid-column: 1 / -1;">
+          <p>No open upcoming workshops are scheduled right now. Create a member account to access the learning resource library and be ready when the next cohort opens.</p>
+          <?php if ($signedInUser !== null && isAdmin($signedInUser)): ?>
+            <a href="admin_workshops.php" class="btn btn-primary btn-sm">Publish a Workshop</a>
+          <?php elseif ($signedInUser !== null): ?>
+            <a href="dashboard.php#resources" class="btn btn-primary btn-sm">Open Member Resource Library</a>
+          <?php else: ?>
+            <a href="register.php" class="btn btn-primary btn-sm">Create Free Account</a>
+          <?php endif; ?>
+        </div>
       <?php endif; ?>
     </div>
   </div>
@@ -311,5 +355,6 @@ try {
     </div>
   </div>
 </section>
+</main>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

@@ -1,0 +1,3 @@
+# Block web access to schema files and CLI tools (Apache 2.4 / XAMPP).
+# The PHP CLI scripts also refuse to run outside the command line.
+Require all denied

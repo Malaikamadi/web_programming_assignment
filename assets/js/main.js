@@ -1,10 +1,38 @@
 /**
  * Django Girls Sierra Leone - Interactive Scripts
- * Client-side enhancements & form interactions
+ * Accessible mobile navigation, password controls, and alert dismissal.
  */
 
 document.addEventListener('DOMContentLoaded', () => {
-  // 1. Password Visibility Toggle
+  // 1. Mobile Navigation Drawer Toggle
+  const navToggleBtn = document.getElementById('navToggleBtn');
+  const headerNavPanel = document.getElementById('headerNavPanel');
+
+  if (navToggleBtn && headerNavPanel) {
+    const closeMenu = () => {
+      headerNavPanel.classList.remove('is-open');
+      navToggleBtn.setAttribute('aria-expanded', 'false');
+    };
+
+    navToggleBtn.addEventListener('click', () => {
+      const willOpen = !headerNavPanel.classList.contains('is-open');
+      headerNavPanel.classList.toggle('is-open', willOpen);
+      navToggleBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && headerNavPanel.classList.contains('is-open')) {
+        closeMenu();
+        navToggleBtn.focus();
+      }
+    });
+
+    headerNavPanel.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', closeMenu);
+    });
+  }
+
+  // 2. Password Visibility Toggle
   const toggleButtons = document.querySelectorAll('.password-toggle-btn');
   toggleButtons.forEach(btn => {
     btn.addEventListener('click', (e) => {
@@ -25,7 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // 2. Real-time Password Confirmation Matching (Register Page)
+  // 3. Real-time Password Confirmation Matching (Register Page)
   const passwordInput = document.getElementById('password');
   const confirmPasswordInput = document.getElementById('confirm_password');
   const matchIndicator = document.getElementById('password-match-feedback');
@@ -36,15 +64,15 @@ document.addEventListener('DOMContentLoaded', () => {
       const confirm = confirmPasswordInput.value;
 
       if (!confirm) {
-        matchIndicator.innerHTML = '';
+        matchIndicator.textContent = '';
         matchIndicator.className = 'form-helper';
         return;
       }
 
       if (pass === confirm) {
-        matchIndicator.innerHTML = '<span style="color: #059669; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;"><svg style="width:14px;height:14px;stroke-width:2;stroke:currentColor;fill:none;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg> Passwords match</span>';
+        matchIndicator.innerHTML = '<span style="color: #047857; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;"><svg style="width:14px;height:14px;stroke-width:2;stroke:currentColor;fill:none;" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg> Passwords match</span>';
       } else {
-        matchIndicator.innerHTML = '<span style="color: #e11d48; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;"><svg style="width:14px;height:14px;stroke-width:2;stroke:currentColor;fill:none;" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg> Passwords do not match</span>';
+        matchIndicator.innerHTML = '<span style="color: #be123c; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;"><svg style="width:14px;height:14px;stroke-width:2;stroke:currentColor;fill:none;" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg> Passwords do not match</span>';
       }
     }
 
@@ -52,23 +80,18 @@ document.addEventListener('DOMContentLoaded', () => {
     confirmPasswordInput.addEventListener('input', checkPasswordsMatch);
   }
 
-  // 3. Auto-dismiss alerts or provide close button
+  // 4. Dismissible Alerts
   const alerts = document.querySelectorAll('.alert');
   alerts.forEach(alert => {
     const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
     closeBtn.innerHTML = '&times;';
     closeBtn.className = 'alert-close-btn';
-    closeBtn.style.marginLeft = 'auto';
-    closeBtn.style.background = 'none';
-    closeBtn.style.border = 'none';
-    closeBtn.style.fontSize = '1.2rem';
-    closeBtn.style.cursor = 'pointer';
-    closeBtn.style.color = 'inherit';
-    closeBtn.style.opacity = '0.7';
+    closeBtn.setAttribute('aria-label', 'Dismiss message');
     closeBtn.addEventListener('click', () => {
-      alert.style.transition = 'opacity 0.3s ease';
+      alert.style.transition = 'opacity 0.2s ease';
       alert.style.opacity = '0';
-      setTimeout(() => alert.remove(), 300);
+      setTimeout(() => alert.remove(), 200);
     });
     alert.appendChild(closeBtn);
   });

@@ -5,16 +5,13 @@
  */
 
 $pageTitle = "Sign Up | Register for Django Girls SL";
-require_once __DIR__ . '/config/db.php';
+require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/icons.php';
 
 // Redirect to dashboard if already logged in
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-if (isset($_SESSION['user_id'])) {
-    header("Location: dashboard.php");
-    exit;
+$existingUser = currentUser();
+if ($existingUser !== null) {
+    redirect(isAdmin($existingUser) ? 'admin_workshops.php' : 'dashboard.php');
 }
 
 $errors = [];
@@ -38,6 +35,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = $_POST['password'] ?? '';
     $confirm_password = $_POST['confirm_password'] ?? '';
     $terms = isset($_POST['terms']);
+
+    if (!isValidCsrf()) {
+        $errors[] = "Your registration form expired. Please submit it again.";
+    }
 
     // 1. Validation: Required fields
     if (empty($full_name)) {
@@ -123,7 +124,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<div class="auth-page-wrapper">
+<main id="main-content" class="auth-page-wrapper">
   <div class="container container-auth">
     <div class="auth-card">
       
@@ -151,6 +152,7 @@ require_once __DIR__ . '/includes/header.php';
 
       <!-- Registration Form -->
       <form action="register.php" method="POST" novalidate id="registerForm">
+        <?php echo csrfField(); ?>
         
         <div class="form-group">
           <label for="full_name" class="form-label">Full Name <span class="required">*</span></label>
@@ -286,6 +288,6 @@ require_once __DIR__ . '/includes/header.php';
 
     </div>
   </div>
-</div>
+</main>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

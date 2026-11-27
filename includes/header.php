@@ -4,18 +4,25 @@
  * Displays prominent Django Girls logo and dynamic session-aware navigation.
  */
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-
 require_once __DIR__ . '/../config/constants.php';
+require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/profile.php';
 require_once __DIR__ . '/icons.php';
 
-// Active page determination for navigation highlight
+startSecureSession();
+
+// Active page determination for navigation highlight.
+// Navigation reflects current session/DB state; every protected page enforces access
+// server-side with requireMember()/requireAdmin() (includes/auth.php) before any output.
 $currentPage = basename($_SERVER['PHP_SELF']);
-$isLoggedIn = isset($_SESSION['user_id']) || (isset($_GET['preview']) && $_GET['preview'] === '1');
-$userFullName = $isLoggedIn ? htmlspecialchars($_SESSION['full_name'] ?? 'Alimatu Maliaka Jalloh') : '';
-$userName = $isLoggedIn ? htmlspecialchars($_SESSION['username'] ?? 'alimatu_jalloh') : '';
+$headerUser = !empty($_SESSION['user_id']) ? currentUser() : null;
+$isLoggedIn = $headerUser !== null;
+$isAdminUser = $isLoggedIn && isAdmin($headerUser);
+$rawFullName = $isLoggedIn ? (string)$headerUser['full_name'] : '';
+$userFullName = e($rawFullName);
+$userName = $isLoggedIn ? e($headerUser['username']) : '';
+$userInitial = e(memberInitials($rawFullName));
+$headerAvatarUrl = $isLoggedIn ? avatarUrl($headerUser['avatar_filename'] ?? null) : null;
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -30,17 +37,18 @@ $userName = $isLoggedIn ? htmlspecialchars($_SESSION['username'] ?? 'alimatu_jal
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
 
-  <!-- Top Announcement Bar (Icons instead of emojis) -->
+  <!-- Top Chapter Bar -->
   <div class="top-notice-bar">
     <div class="container top-notice-inner">
       <div class="notice-item">
         <?php echo renderIcon('sparkle', '', 14); ?>
-        <span><strong>Upcoming Workshop:</strong> Django Girls Freetown Coding Bootcamp 2026</span>
+        <span><strong>Django Girls Sierra Leone</strong> &bull; Free Programming Workshops &amp; Learning Community</span>
       </div>
       <div class="notice-item">
         <?php echo renderIcon('pin', '', 14); ?>
-        <span>Limkokwing University ICT Innovation Hub, Freetown</span>
+        <span>Freetown Chapter, Sierra Leone</span>
       </div>
     </div>
   </div>
@@ -48,9 +56,9 @@ $userName = $isLoggedIn ? htmlspecialchars($_SESSION['username'] ?? 'alimatu_jal
   <!-- Primary Site Header with Prominent Logo -->
   <header class="site-header" id="mainHeader">
     <div class="container header-inner">
-      
+
       <!-- Prominent Django Girls Logo -->
-      <a href="index.php" class="brand-wrapper" title="<?php echo APP_NAME; ?> Home">
+      <a href="index.php" class="brand-wrapper" title="<?php echo e(APP_NAME); ?> Home">
         <div class="brand-logo-container">
           <img src="assets/images/django_girls_logo.jpg" alt="Django Girls Logo" class="brand-logo-img">
         </div>
@@ -63,30 +71,53 @@ $userName = $isLoggedIn ? htmlspecialchars($_SESSION['username'] ?? 'alimatu_jal
         </div>
       </a>
 
-      <!-- Navigation Links -->
-      <nav class="site-nav" aria-label="Main Navigation">
-        <a href="index.php" class="nav-link <?php echo ($currentPage === 'index.php') ? 'active' : ''; ?>">Home</a>
-        <a href="index.php#about" class="nav-link">About Us</a>
-        <a href="index.php#workshops" class="nav-link">Workshops</a>
-        <a href="index.php#curriculum" class="nav-link">Curriculum</a>
-        
-        <?php if ($isLoggedIn): ?>
-          <a href="dashboard.php" class="nav-link <?php echo ($currentPage === 'dashboard.php') ? 'active' : ''; ?>">Dashboard</a>
-        <?php endif; ?>
-      </nav>
+      <button
+        type="button"
+        class="nav-toggle-btn"
+        id="navToggleBtn"
+        aria-expanded="false"
+        aria-controls="headerNavPanel"
+        aria-label="Toggle navigation menu"
+      >
+        <?php echo renderIcon('menu', '', 20); ?>
+        <span class="nav-toggle-label">Menu</span>
+      </button>
 
-      <!-- User Auth State Actions -->
-      <div class="nav-actions">
-        <?php if ($isLoggedIn): ?>
-          <a href="dashboard.php" class="nav-user-pill" title="View your personal dashboard">
-            <span class="user-avatar-sm"><?php echo strtoupper(substr($userFullName, 0, 1)); ?></span>
-            <span><?php echo $userName; ?></span>
-          </a>
-          <a href="logout.php" class="btn btn-sm btn-danger" title="Securely log out of your session">Log Out</a>
-        <?php else: ?>
-          <a href="login.php" class="btn btn-sm btn-secondary <?php echo ($currentPage === 'login.php') ? 'active' : ''; ?>">Log In</a>
-          <a href="register.php" class="btn btn-sm btn-primary <?php echo ($currentPage === 'register.php') ? 'active' : ''; ?>">Sign Up</a>
-        <?php endif; ?>
+      <div class="header-nav-panel" id="headerNavPanel">
+        <!-- Navigation Links -->
+        <nav class="site-nav" aria-label="Main Navigation">
+          <a href="index.php" class="nav-link <?php echo ($currentPage === 'index.php') ? 'active' : ''; ?>"<?php echo ($currentPage === 'index.php') ? ' aria-current="page"' : ''; ?>>Home</a>
+          <a href="index.php#workshops" class="nav-link">Workshops</a>
+          <a href="index.php#curriculum" class="nav-link">Curriculum</a>
+
+          <?php if ($isLoggedIn): ?>
+            <a href="dashboard.php" class="nav-link <?php echo ($currentPage === 'dashboard.php') ? 'active' : ''; ?>"<?php echo ($currentPage === 'dashboard.php') ? ' aria-current="page"' : ''; ?>>Dashboard</a>
+          <?php endif; ?>
+          <?php if ($isAdminUser): ?>
+            <?php $isAdminScreen = strpos($currentPage, 'admin_') === 0; ?>
+            <a href="admin_workshops.php" class="nav-link <?php echo $isAdminScreen ? 'active' : ''; ?>"<?php echo $isAdminScreen ? ' aria-current="page"' : ''; ?>>Admin Panel</a>
+          <?php endif; ?>
+        </nav>
+
+        <!-- User Auth State Actions -->
+        <div class="nav-actions">
+          <?php if ($isLoggedIn): ?>
+            <a href="dashboard.php#profile" class="nav-user-pill" title="View your member profile">
+              <span class="user-avatar-sm">
+                <?php if ($headerAvatarUrl !== null): ?>
+                  <img src="<?php echo e($headerAvatarUrl); ?>" alt="<?php echo $userFullName; ?>" class="avatar-img" data-header-avatar="photo">
+                <?php else: ?>
+                  <span data-header-avatar="initials"><?php echo $userInitial; ?></span>
+                <?php endif; ?>
+              </span>
+              <span class="nav-user-name"><?php echo $userName; ?></span>
+            </a>
+            <a href="logout.php" class="btn btn-sm btn-danger" title="Securely log out of your session">Log Out</a>
+          <?php else: ?>
+            <a href="login.php" class="btn btn-sm btn-secondary <?php echo ($currentPage === 'login.php') ? 'active' : ''; ?>">Log In</a>
+            <a href="register.php" class="btn btn-sm btn-primary <?php echo ($currentPage === 'register.php') ? 'active' : ''; ?>">Sign Up</a>
+          <?php endif; ?>
+        </div>
       </div>
 
     </div>

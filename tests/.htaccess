@@ -1,0 +1,2 @@
+# Block web access to CLI verification scripts (Apache 2.4 / XAMPP).
+Require all denied

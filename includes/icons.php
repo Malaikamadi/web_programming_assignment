@@ -42,8 +42,9 @@ function renderIcon(string $name, string $extraClass = '', int $size = 18): stri
         'award' => '<circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline>',
         'clock' => '<circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline>',
         'edit' => '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>',
+        'menu' => '<line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line>',
     ];
 
     $content = $icons[$name] ?? $icons['sparkle'];
-    return "<svg class=\"{$class}\" style=\"{$style}\" viewBox=\"0 0 24 24\">{$content}</svg>";
+    return "<svg class=\"{$class}\" style=\"{$style}\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\">{$content}</svg>";
 }

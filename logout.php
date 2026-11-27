@@ -4,9 +4,9 @@
  * Securely terminates user session, removes cookies, and redirects to login.
  */
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+require_once __DIR__ . '/includes/auth.php';
+
+startSecureSession();
 
 // 1. Unset all session variables in memory
 $_SESSION = [];
@@ -29,7 +29,8 @@ if (ini_get("session.use_cookies")) {
 session_destroy();
 
 // 4. Start a fresh new session to pass feedback flash message
-session_start();
+startSecureSession();
+session_regenerate_id(true);
 $_SESSION['flash_success'] = "You have been securely logged out. Have a wonderful day!";
 
 // 5. Redirect back to login page

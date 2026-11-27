@@ -5,20 +5,20 @@
  */
 
 $pageTitle = "Login | Member Authentication";
-require_once __DIR__ . '/config/db.php';
+require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/icons.php';
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
+startSecureSession();
+
+// Redirect signed-in users to their landing page
+$existingUser = currentUser();
+if ($existingUser !== null) {
+    redirect(isAdmin($existingUser) ? 'admin_workshops.php' : 'dashboard.php');
 }
 
-// Redirect to dashboard if user is already authenticated
-if (isset($_SESSION['user_id'])) {
-    header("Location: dashboard.php");
-    exit;
-}
+$errorMessage = $_SESSION['flash_error'] ?? '';
+unset($_SESSION['flash_error']);
 
-$errorMessage = '';
 $flashSuccess = $_SESSION['flash_success'] ?? '';
 unset($_SESSION['flash_success']);
 
@@ -31,7 +31,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $login_identifier = trim($_POST['login_identifier'] ?? '');
     $password = $_POST['password'] ?? '';
 
-    if (empty($login_identifier) || empty($password)) {
+    if (!isValidCsrf()) {
+        $errorMessage = "Your login form expired. Please try again.";
+    } elseif (empty($login_identifier) || empty($password)) {
         $errorMessage = "Please enter both your username/email and password.";
     } else {
         try {
@@ -39,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             // Secure PDO Prepared Statement (SQL Injection Prevention)
             $stmt = $db->prepare("
-                SELECT `id`, `full_name`, `username`, `email`, `phone`, `track`, `experience_level`, `password_hash`, `role`, `created_at`
+                SELECT `id`, `full_name`, `username`, `email`, `phone`, `track`, `experience_level`, `avatar_filename`, `password_hash`, `role`, `is_active`, `created_at`
                 FROM `users`
                 WHERE `username` = ? OR `email` = ?
                 LIMIT 1
@@ -49,28 +51,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             // Verify password using password_verify()
             if ($user && password_verify($password, $user['password_hash'])) {
-                // Prevent Session Fixation attack
-                session_regenerate_id(true);
+                if ((int)$user['is_active'] !== 1) {
+                    $errorMessage = "Your account has been suspended. Please contact a chapter administrator.";
+                } else {
+                    // Prevent Session Fixation attack
+                    session_regenerate_id(true);
+                    unset($_SESSION['csrf_token']); // issue a fresh CSRF token for the authenticated session
 
-                // Initialize secure session variables
-                $_SESSION['user_id'] = $user['id'];
-                $_SESSION['username'] = $user['username'];
-                $_SESSION['full_name'] = $user['full_name'];
-                $_SESSION['email'] = $user['email'];
-                $_SESSION['phone'] = $user['phone'];
-                $_SESSION['track'] = $user['track'];
-                $_SESSION['experience_level'] = $user['experience_level'];
-                $_SESSION['role'] = $user['role'];
-                $_SESSION['member_since'] = $user['created_at'];
-                $_SESSION['logged_in_time'] = time();
+                    // Initialize secure session variables
+                    $_SESSION['user_id'] = $user['id'];
+                    $_SESSION['username'] = $user['username'];
+                    $_SESSION['full_name'] = $user['full_name'];
+                    $_SESSION['email'] = $user['email'];
+                    $_SESSION['phone'] = $user['phone'];
+                    $_SESSION['track'] = $user['track'];
+                    $_SESSION['experience_level'] = $user['experience_level'];
+                    $_SESSION['role'] = $user['role'];
+                    $_SESSION['avatar_filename'] = $user['avatar_filename'];
+                    $_SESSION['member_since'] = $user['created_at'];
+                    $_SESSION['logged_in_time'] = time();
 
-                // Update last login timestamp in DB
-                $updateStmt = $db->prepare("UPDATE `users` SET `last_login` = NOW() WHERE `id` = ?");
-                $updateStmt->execute([$user['id']]);
+                    // Update last login timestamp in DB
+                    $updateStmt = $db->prepare("UPDATE `users` SET `last_login` = NOW() WHERE `id` = ?");
+                    $updateStmt->execute([$user['id']]);
 
-                // Redirect to personalized dashboard
-                header("Location: dashboard.php");
-                exit;
+                    // Role-based landing page (access is still enforced on every page)
+                    header("Location: " . ($user['role'] === 'admin' ? 'admin_workshops.php' : 'dashboard.php'));
+                    exit;
+                }
 
             } else {
                 // Generic error message to prevent account enumeration
@@ -86,7 +94,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<div class="auth-page-wrapper">
+<main id="main-content" class="auth-page-wrapper">
   <div class="container container-auth">
     <div class="auth-card">
       
@@ -121,6 +129,7 @@ require_once __DIR__ . '/includes/header.php';
 
       <!-- Login Form -->
       <form action="login.php" method="POST" novalidate id="loginForm">
+        <?php echo csrfField(); ?>
         
         <div class="form-group">
           <label for="login_identifier" class="form-label">Username or Email Address <span class="required">*</span></label>
@@ -140,7 +149,7 @@ require_once __DIR__ . '/includes/header.php';
         <div class="form-group">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
             <label for="password" class="form-label" style="margin-bottom: 0;">Password <span class="required">*</span></label>
-            <a href="#" onclick="alert('For testing, use Demo account: username `alimatu_jalloh`, password `Password@123` or create a new account via Sign-Up!'); return false;" style="font-size: 0.8rem; color: #db2777;">Forgot password?</a>
+            <span style="font-size: 0.8rem; color: #64748b;">Forgot it? Contact your chapter organiser.</span>
           </div>
           <div class="password-input-group">
             <input 
@@ -157,13 +166,6 @@ require_once __DIR__ . '/includes/header.php';
           <span class="form-helper">Verified securely with PHP <code>password_verify()</code>.</span>
         </div>
 
-        <div class="form-group" style="display: flex; justify-content: space-between; align-items: center;">
-          <label class="form-check">
-            <input type="checkbox" name="remember" id="remember">
-            <span>Remember this device</span>
-          </label>
-        </div>
-
         <button type="submit" class="btn btn-primary btn-block btn-lg" id="submitLoginBtn">
           <span>Sign In to Dashboard</span>
           <?php echo renderIcon('arrow-right', '', 16); ?>
@@ -171,19 +173,12 @@ require_once __DIR__ . '/includes/header.php';
 
       </form>
 
-      <!-- Quick Demo Credentials Box -->
-      <div style="margin-top: 22px; padding: 12px 14px; background: #fff5f7; border: 1px dashed #fbcfe8; border-radius: var(--radius-md); font-size: 0.8rem; color: #475569;">
-        <strong style="color: #9d174d;"><?php echo renderIcon('info', '', 13); ?> Evaluation Credentials:</strong><br>
-        Username: <code style="color: #e11d48; font-weight: 700;">alimatu_jalloh</code> &bull; Password: <code style="color: #e11d48; font-weight: 700;">Password@123</code><br>
-        <span style="color: #64748b;">Or register any new participant via the Sign-Up form.</span>
-      </div>
-
       <div class="auth-footer">
         Don't have an account yet? <a href="register.php" style="font-weight: 700;">Register here for free</a>
       </div>
 
     </div>
   </div>
-</div>
+</main>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>
