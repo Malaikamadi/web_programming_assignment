@@ -1,3 +1,9 @@
 .DS_Store
+.env
+.env.*
+config/local.php
+*.log
+*.sql.gz
+*.dump
 storage/avatars/*
 !storage/avatars/.gitkeep

@@ -26,13 +26,22 @@ function dgConnect(): PDO
         PDO::ATTR_EMULATE_PREPARES => false,
     ];
 
-    // Step 1: Connect to the MySQL server and ensure the database exists
-    $pdoInit = new PDO('mysql:host=' . DB_HOST . ';charset=' . DB_CHARSET, DB_USER, DB_PASS, $options);
-    $pdoInit->exec('CREATE DATABASE IF NOT EXISTS `' . DB_NAME . '` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
-    $pdoInit = null;
+    $port = defined('DB_PORT') && DB_PORT !== '' ? ';port=' . DB_PORT : '';
+    $appDsn = 'mysql:host=' . DB_HOST . $port . ';dbname=' . DB_NAME . ';charset=' . DB_CHARSET;
 
-    // Step 2: Connect to the application database
-    $pdo = new PDO('mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=' . DB_CHARSET, DB_USER, DB_PASS, $options);
+    // Step 1: Connect directly to the target database (works on shared hosts without CREATE DATABASE privileges).
+    // If the database does not exist yet (MySQL error 1049), create it automatically for local XAMPP/test runs.
+    try {
+        $pdo = new PDO($appDsn, DB_USER, DB_PASS, $options);
+    } catch (PDOException $e) {
+        if (($e->errorInfo[1] ?? null) !== 1049) {
+            throw $e;
+        }
+        $pdoInit = new PDO('mysql:host=' . DB_HOST . $port . ';charset=' . DB_CHARSET, DB_USER, DB_PASS, $options);
+        $pdoInit->exec('CREATE DATABASE IF NOT EXISTS `' . DB_NAME . '` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
+        $pdoInit = null;
+        $pdo = new PDO($appDsn, DB_USER, DB_PASS, $options);
+    }
 
     // Keep MySQL NOW() aligned with PHP's timezone (Freetown is UTC+0, no daylight saving)
     $pdo->exec("SET time_zone = '" . DB_TIMEZONE_OFFSET . "'");

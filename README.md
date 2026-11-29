@@ -128,7 +128,7 @@ php -S localhost:8000 router.php
 ```
 Then open `http://localhost:8000/index.php`.
 
-*(Optional environment variable overrides for disposable databases/uploads: `DG_DB_HOST`, `DG_DB_USER`, `DG_DB_PASS`, `DG_DB_NAME`, `DG_SEED_DEMO_DATA=0`, `DG_AVATAR_DIR`.)*
+*(Optional environment variable overrides for disposable databases/uploads: `DG_APP_URL`, `DG_DB_HOST`, `DG_DB_PORT`, `DG_DB_USER`, `DG_DB_PASS`, `DG_DB_NAME`, `DG_SEED_DEMO_DATA=0`, `DG_AVATAR_DIR`. For production HTTPS hosting setup and smoke-testing, see [DEPLOYMENT.md](DEPLOYMENT.md).)*
 
 ---
 

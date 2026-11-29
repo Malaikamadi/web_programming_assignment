@@ -4,18 +4,24 @@
  * Web Programming Assignment 1 - Limkokwing University of Creative Technology Sierra Leone
  */
 
-// Application Details
-define('APP_NAME', 'Django Girls Sierra Leone');
-define('APP_TAGLINE', 'Inspiring and Empowering Women in Tech Across Sierra Leone');
-define('APP_ORG', 'Django Girls Freetown Chapter');
-define('APP_URL', 'http://localhost/djangogirls');
+// Optional non-committed local override file for shared hosts without SetEnv support
+if (is_file(__DIR__ . '/local.php')) {
+    require_once __DIR__ . '/local.php';
+}
 
-// Database Configuration (Default XAMPP credentials; overridable via environment variables for testing)
-define('DB_HOST', getenv('DG_DB_HOST') !== false ? getenv('DG_DB_HOST') : 'localhost');
-define('DB_USER', getenv('DG_DB_USER') !== false ? getenv('DG_DB_USER') : 'root');
-define('DB_PASS', getenv('DG_DB_PASS') !== false ? getenv('DG_DB_PASS') : '');
-define('DB_NAME', getenv('DG_DB_NAME') !== false ? getenv('DG_DB_NAME') : 'djangogirls_sl');
-define('DB_CHARSET', 'utf8mb4');
+// Application Details
+if (!defined('APP_NAME')) define('APP_NAME', 'Django Girls Sierra Leone');
+if (!defined('APP_TAGLINE')) define('APP_TAGLINE', 'Inspiring and Empowering Women in Tech Across Sierra Leone');
+if (!defined('APP_ORG')) define('APP_ORG', 'Django Girls Freetown Chapter');
+if (!defined('APP_URL')) define('APP_URL', getenv('DG_APP_URL') !== false ? rtrim((string)getenv('DG_APP_URL'), '/') : 'http://localhost/djangogirls');
+
+// Database Configuration (Overridable via DG_DB_* environment variables or non-committed config/local.php)
+if (!defined('DB_HOST')) define('DB_HOST', getenv('DG_DB_HOST') !== false ? getenv('DG_DB_HOST') : 'localhost');
+if (!defined('DB_PORT')) define('DB_PORT', getenv('DG_DB_PORT') !== false ? (string)getenv('DG_DB_PORT') : '3306');
+if (!defined('DB_USER')) define('DB_USER', getenv('DG_DB_USER') !== false ? getenv('DG_DB_USER') : 'root');
+if (!defined('DB_PASS')) define('DB_PASS', getenv('DG_DB_PASS') !== false ? getenv('DG_DB_PASS') : '');
+if (!defined('DB_NAME')) define('DB_NAME', getenv('DG_DB_NAME') !== false ? getenv('DG_DB_NAME') : 'djangogirls_sl');
+if (!defined('DB_CHARSET')) define('DB_CHARSET', 'utf8mb4');
 
 // Student Details for Assignment 1 Compliance
 // Format required: © [Your First Name] [Your Last Name], [Program], [Semester], [ID], [Year]

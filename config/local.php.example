@@ -1,0 +1,21 @@
+<?php
+/**
+ * Optional non-committed local production config for shared PHP/MySQL hosts
+ * that do not support Apache SetEnv or environment variable panels.
+ *
+ * Usage on production host ONLY:
+ *   1. Copy this file to `config/local.php` on the server (never commit `config/local.php`).
+ *   2. Replace placeholders with your hosting provider's MySQL credentials.
+ *   3. Keep DG_SEED_DEMO_DATA disabled (`false`) and use your HTTPS live URL.
+ */
+
+define('APP_URL', 'https://your-live-domain.example');
+define('DB_HOST', 'your-mysql-host');
+define('DB_PORT', '3306');
+define('DB_USER', 'your-mysql-user');
+define('DB_PASS', 'your-strong-mysql-password');
+define('DB_NAME', 'your-mysql-database');
+define('SEED_DEMO_DATA', false);
+
+// Optional: store uploaded avatars outside the web root if your host allows it:
+// putenv('DG_AVATAR_DIR=/home/youruser/dg_private_storage/avatars');

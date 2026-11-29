@@ -95,7 +95,7 @@ $headerAvatarUrl = $isLoggedIn ? avatarUrl($headerUser['avatar_filename'] ?? nul
           <?php endif; ?>
           <?php if ($isAdminUser): ?>
             <?php $isAdminScreen = strpos($currentPage, 'admin_') === 0; ?>
-            <a href="admin_workshops.php" class="nav-link <?php echo $isAdminScreen ? 'active' : ''; ?>"<?php echo $isAdminScreen ? ' aria-current="page"' : ''; ?>>Admin Panel</a>
+            <a href="admin_workshops.php" class="nav-link <?php echo $isAdminScreen ? 'active' : ''; ?>"<?php echo $isAdminScreen ? ' aria-current="page"' : ''; ?>>Admin</a>
           <?php endif; ?>
         </nav>
 

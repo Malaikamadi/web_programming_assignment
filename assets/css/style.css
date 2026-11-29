@@ -274,8 +274,9 @@ a:hover {
   font-weight: 600;
   font-size: 0.92rem;
   color: var(--color-gray-700);
-  padding: 8px 14px;
+  padding: 8px 12px;
   border-radius: var(--radius-md);
+  white-space: nowrap;
   transition: all var(--transition-fast);
 }
 
@@ -1916,6 +1917,7 @@ textarea:focus-visible,
 
 .brand-wrapper {
   min-width: 0;
+  flex-shrink: 0;
 }
 
 .nav-toggle-btn {
@@ -1974,9 +1976,12 @@ textarea:focus-visible,
 .profile-value,
 .profile-bio-box,
 .admin-title,
-.dash-card-title,
-.data-table td {
+.dash-card-title {
   overflow-wrap: anywhere;
+}
+
+.data-table td {
+  overflow-wrap: break-word;
 }
 
 .overview-welcome-card {
@@ -2446,6 +2451,104 @@ textarea:focus-visible,
 
   .curriculum-module-action {
     align-self: flex-start;
+  }
+}
+
+/* ==========================================================================
+   MILESTONE 7: VISUAL QA FIXES (PROFILE GRID, SIDEBAR FIT & MOBILE HEADER)
+   ========================================================================== */
+.profile-detail-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.profile-item {
+  background: #faf8f9;
+  border: 1px solid #fce7f3;
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  min-width: 0;
+}
+
+.profile-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-gray-500);
+  margin-bottom: 4px;
+}
+
+.profile-value {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--color-gray-900);
+}
+
+.dash-sidebar {
+  top: 74px;
+  height: auto;
+  max-height: calc(100vh - 80px);
+  align-self: flex-start;
+  padding: 18px 14px;
+}
+
+.sidebar-user-card {
+  padding: 12px;
+  margin-bottom: 14px;
+}
+
+.dash-nav-btn {
+  padding: 9px 12px;
+}
+
+.sidebar-footer {
+  margin-top: 16px;
+  padding-top: 12px;
+}
+
+@media (max-width: 992px) {
+  .dash-sidebar {
+    height: auto;
+    top: 0;
+  }
+
+  .profile-detail-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .header-inner {
+    gap: 10px;
+  }
+
+  .brand-wrapper {
+    flex: 1 1 auto;
+    flex-shrink: 1;
+    gap: 8px;
+  }
+
+  .brand-logo-container {
+    padding: 3px 6px;
+  }
+
+  .brand-logo-img {
+    height: 26px;
+  }
+
+  .brand-title {
+    font-size: 0.96rem;
+    white-space: nowrap;
+  }
+
+  .brand-title .sl-badge {
+    display: none;
+  }
+
+  .profile-detail-list {
+    grid-template-columns: 1fr;
   }
 }
 
