@@ -5,6 +5,12 @@ This guide covers deploying the verified PHP 8 / PDO / MySQL (or MariaDB) platfo
 ---
 
 ## 1. Hosting Requirements
+
+- **PHP:** 8.3 (tested) with `pdo_mysql`, `gd`, `mysqli`, `mbstring`, `zip`, `exif`, `fileinfo` extensions.
+- **Database:** MariaDB 10.6+ (or MySQL 8.0+).
+- **Web Server:** Apache (Render provides `php:8.3-apache` base image) with `.htaccess` support.
+- **Container Port:** Apache listens on `0.0.0.0:10000`.
+- **Persistent Storage:** Avatar uploads stored in a directory mounted as a Persistent Disk (e.g., `/app/storage/avatars`).
 - **PHP:** 8.1+ (tested on PHP 8.3) with `pdo_mysql` and `fileinfo` extensions enabled.
 - **Database:** MySQL 8.0+ or MariaDB 10.6+ (InnoDB engine, `utf8mb4_unicode_ci`).
 - **Web Server & HTTPS:** Apache with `.htaccess` (`AllowOverride All`) or Nginx with explicit deny rules for private directories, served over HTTPS.
@@ -65,7 +71,26 @@ DG_AVATAR_DIR=/path/outside/public_html/avatars
 
 ---
 
-## 5. Post-Deployment Smoke-Test Checklist
+## Render Deployment Settings
+
+- **Docker Image:** `dg-app`
+- **Dockerfile Location:** project root (already created).
+- **Docker Command (Render):** *Leave blank* – the image’s `CMD ["apache2-foreground"]` starts Apache.
+- **Port Mapping:** Render automatically maps the container’s exposed port (`10000`) to the service’s public URL.
+- **Environment Variables (set in Render UI):**
+  - `DG_APP_URL` – your Render service URL (e.g., `https://my-dg-app.onrender.com`).
+  - `DG_DB_HOST` – hostname of the attached Render MySQL/MariaDB service.
+  - `DG_DB_PORT` – usually `3306`.
+  - `DG_DB_NAME` – database name.
+  - `DG_DB_USER` – database username.
+  - `DG_DB_PASS` – database password.
+  - `DG_SEED_DEMO_DATA` – set to `0` (disable demo seeding).
+  - `DG_AVATAR_DIR` – path inside the container where Render will mount a **Persistent Disk** for avatar uploads (e.g., `/app/storage/avatars`).
+- **Persistent Disk:** Add a *Persistent Disk* (e.g., `1 GB`) in Render and mount it to `/app/storage/avatars`. This ensures avatar files survive redeploys.
+- **Health Check:** Render health check can use `curl -f http://localhost:10000/health || exit 1`. (Create a simple `health.php` that returns `200 OK` if the app can connect to DB.)
+- **Build Command (Render):** `docker build -t dg-app .`
+- **Start Command (Render):** *Leave empty* (Docker CMD runs Apache).
+
 
 Run these checks immediately after deploying to verify the live HTTPS URL:
 

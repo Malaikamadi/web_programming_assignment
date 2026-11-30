@@ -1,0 +1,23 @@
+# Exclude version control and credentials
+.git
+.gitignore
+.env
+*.env.*
+# Exclude local configuration
+config/local.php
+# Exclude uploaded files (avatars) – keep .gitkeep if needed
+storage/avatars/*
+!storage/avatars/.gitkeep
+# Exclude database dumps and schema files (generated)
+*.sql
+*.sql.gz
+*.dump
+# Exclude Node modules and Composer vendor caches (if present)
+node_modules
+vendor/composer
+# Exclude IDE/editor files
+.idea
+.vscode
+# Exclude build artifacts
+Dockerfile
+*.md
