@@ -34,3 +34,9 @@ EXPOSE 10000
 
 # Start Apache in foreground (Render leaves Docker command empty)
 CMD ["apache2-foreground"]
+
+# … existing Dockerfile lines …
+
+# Enable the custom protection file (adds the <Directory …> blocks)
+COPY apache-protect.conf /etc/apache2/conf-available/apache-protect.conf
+RUN a2enconf apache-protect.conf
