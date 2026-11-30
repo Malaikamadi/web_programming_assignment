@@ -8,8 +8,9 @@
  */
 
 $pageTitle = "Community & Mentors | Admin";
-require_once __DIR__ . '/includes/auth.php';
-require_once __DIR__ . '/includes/community.php';
+require_once __DIR__ . '/app/bootstrap.php';
+require_once APP_SERVICES . '/auth.php';
+require_once APP_SERVICES . '/community.php';
 
 $admin = requireAdmin();
 $db = getDBConnection();
@@ -211,13 +212,13 @@ $replies = fetchAllRepliesForAdmin($db, 50);
 $flashes = takeFlashes();
 $adminTab = 'community';
 
-require_once __DIR__ . '/includes/header.php';
+require_once TEMPLATES_DIR . '/layout/header.php';
 ?>
 
 <main id="main-content" class="section section-bg-light admin-page">
   <div class="container">
-    <?php require __DIR__ . '/includes/admin_nav.php'; ?>
-    <?php require __DIR__ . '/includes/flash.php'; ?>
+    <?php require TEMPLATES_DIR . '/layout/admin_nav.php'; ?>
+    <?php require TEMPLATES_DIR . '/layout/flash.php'; ?>
 
     <!-- SECTION 1: MENTOR ELIGIBILITY & DIRECTORY -->
     <div class="admin-grid" style="margin-bottom: 28px;">
@@ -510,4 +511,4 @@ require_once __DIR__ . '/includes/header.php';
   </div>
 </main>
 
-<?php require_once __DIR__ . '/includes/footer.php'; ?>
+<?php require_once TEMPLATES_DIR . '/layout/footer.php'; ?>

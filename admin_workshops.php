@@ -6,8 +6,9 @@
  */
 
 $pageTitle = "Manage Workshops | Admin";
-require_once __DIR__ . '/includes/auth.php';
-require_once __DIR__ . '/includes/workshops.php';
+require_once __DIR__ . '/app/bootstrap.php';
+require_once APP_SERVICES . '/auth.php';
+require_once APP_SERVICES . '/workshops.php';
 
 $admin = requireAdmin();
 $db = getDBConnection();
@@ -233,14 +234,14 @@ $flashes = takeFlashes();
 $adminTab = 'workshops';
 $minStart = (new DateTime('+1 hour'))->format('Y-m-d\TH:i');
 
-require_once __DIR__ . '/includes/header.php';
+require_once TEMPLATES_DIR . '/layout/header.php';
 ?>
 
 <main id="main-content" class="section section-bg-light admin-page">
   <div class="container">
-    <?php require __DIR__ . '/includes/admin_nav.php'; ?>
+    <?php require TEMPLATES_DIR . '/layout/admin_nav.php'; ?>
 
-    <?php require __DIR__ . '/includes/flash.php'; ?>
+    <?php require TEMPLATES_DIR . '/layout/flash.php'; ?>
 
     <div class="admin-grid">
       <!-- Publish or Edit Workshop -->
@@ -443,4 +444,4 @@ require_once __DIR__ . '/includes/header.php';
   </div>
 </main>
 
-<?php require_once __DIR__ . '/includes/footer.php'; ?>
+<?php require_once TEMPLATES_DIR . '/layout/footer.php'; ?>

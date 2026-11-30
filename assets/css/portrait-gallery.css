@@ -1,0 +1,303 @@
+/* ==========================================================================
+   PORTRAIT PANORAMA: "The Future of Tech Includes Her" (homepage)
+   A curved 3D wall of portraits: small and distant at the centre, large and
+   angled at the clipped edges. The static curve below is pure CSS (works
+   without JavaScript); assets/js/portrait-gallery.js animates the same
+   formulas. Tune the shape with the custom properties on .portrait-showcase.
+   ========================================================================== */
+.portrait-showcase {
+  --cw: min(20.5vw, 340px);  /* card width at full scale */
+  --step: 0.3;               /* spacing between portraits along the curve */
+  --curve: 0.85;             /* 1 = even spacing, lower = more space near the edges */
+  --min-scale: 0.5;          /* size of the centre portrait relative to the edges */
+  --max-rotate: 38deg;       /* angle of the outermost portraits */
+  --depth: 3.6;              /* perspective distance, in card widths */
+
+  position: relative;
+  overflow: hidden;
+  overflow: clip;
+  padding: clamp(14px, 2vw, 32px) 0 clamp(38px, 4.5vw, 60px);
+  background:
+    radial-gradient(110% 60% at 50% 100%, rgba(254, 205, 211, 0.42) 0%, rgba(254, 205, 211, 0) 62%),
+    linear-gradient(180deg, #ffffff 0%, #fff8f9 52%, #fdf1f3 100%);
+  border-bottom: 1px solid #fce7f3;
+}
+
+.portrait-stage {
+  position: relative;
+  container-type: inline-size;
+  height: calc(var(--cw) * 1.25 * 1.06);
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.portrait-showcase.is-enhanced .portrait-stage {
+  cursor: grab;
+}
+
+.portrait-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.portrait-stage:focus-visible {
+  outline: 2.5px solid var(--color-primary);
+  outline-offset: -6px;
+  border-radius: var(--radius-xl);
+}
+
+.portrait-track {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  perspective: calc(var(--cw) * var(--depth));
+  perspective-origin: 50% 50%;
+}
+
+.portrait-card {
+  --u: calc(var(--k, 0) * var(--step));
+  --uu: calc(var(--u) * var(--u));
+
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--cw);
+  aspect-ratio: 4 / 5;
+  border-radius: 16px;
+  overflow: hidden;
+  background-color: var(--tone, #f3e4e7);
+  box-shadow: 0 28px 48px -34px rgba(24, 17, 36, 0.5);
+  transform:
+    translate(-50%, -50%)
+    translateX(calc(var(--u) * (var(--curve) + (1 - var(--curve)) * var(--uu)) * 50vw))
+    rotateY(calc(clamp(-1.3, var(--u), 1.3) * var(--max-rotate) * -1))
+    scale(calc(var(--min-scale) + (1 - var(--min-scale)) * min(var(--uu), 1.3)));
+  transform:
+    translate(-50%, -50%)
+    translateX(calc(var(--u) * (var(--curve) + (1 - var(--curve)) * var(--uu)) * 50cqw))
+    rotateY(calc(clamp(-1.3, var(--u), 1.3) * var(--max-rotate) * -1))
+    scale(calc(var(--min-scale) + (1 - var(--min-scale)) * min(var(--uu), 1.3)));
+  transform-origin: 50% 50%;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+.portrait-card picture,
+.portrait-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.portrait-card img {
+  object-fit: cover;
+  object-position: var(--focus, 50% 30%);
+  pointer-events: none;
+}
+
+/* Copy nests into the bowl of the curve on larger screens */
+.portrait-copy {
+  position: relative;
+  z-index: 2;
+  max-width: 720px;
+  margin: calc(var(--cw) * -0.24) auto 0;
+  padding: 0 24px;
+  text-align: center;
+}
+
+.portrait-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  margin-bottom: 14px;
+}
+
+.portrait-flag {
+  display: inline-block;
+  width: 18px;
+  height: 12px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #1eb53a 0 33.34%, #ffffff 33.34% 66.67%, #0072c6 66.67% 100%);
+  box-shadow: 0 0 0 1px rgba(24, 17, 36, 0.14);
+  flex-shrink: 0;
+}
+
+.portrait-title {
+  font-size: clamp(2.3rem, 1.15rem + 3.7vw, 4.1rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  color: var(--color-gray-900);
+  margin-bottom: 18px;
+  text-wrap: balance;
+}
+
+.portrait-title em {
+  font-family: 'Instrument Serif', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.1em;
+  letter-spacing: -0.015em;
+  color: var(--color-primary);
+}
+
+.portrait-description {
+  max-width: 600px;
+  margin: 0 auto 24px;
+  font-size: 1.06rem;
+  line-height: 1.68;
+  color: var(--color-gray-600);
+}
+
+.portrait-cta {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.portrait-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 26px;
+  visibility: hidden; /* reserves space without JS, so enabling it causes no layout shift */
+}
+
+.portrait-showcase.is-enhanced .portrait-controls {
+  visibility: visible;
+}
+
+.portrait-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 42px;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-primary-border);
+  background: #ffffff;
+  color: var(--color-gray-800);
+  font-family: var(--font-main);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.portrait-control:hover {
+  background: var(--color-primary-light);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.portrait-control svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.portrait-control .icon-play,
+.portrait-showcase.is-paused .portrait-control .icon-pause {
+  display: none;
+}
+
+.portrait-showcase.is-paused .portrait-control .icon-play {
+  display: inline-block;
+}
+
+.portrait-note {
+  margin-top: 14px;
+  font-size: 0.76rem;
+  color: var(--color-gray-500);
+}
+
+/* Entrance: only applied by JS when the section starts below the fold */
+.portrait-showcase.has-entrance .portrait-copy > * {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.portrait-showcase.has-entrance.is-visible .portrait-copy > * {
+  opacity: 1;
+  transform: none;
+}
+
+.portrait-showcase.has-entrance .portrait-copy > :nth-child(1) { transition-delay: 0.35s; }
+.portrait-showcase.has-entrance .portrait-copy > :nth-child(2) { transition-delay: 0.45s; }
+.portrait-showcase.has-entrance .portrait-copy > :nth-child(3) { transition-delay: 0.55s; }
+.portrait-showcase.has-entrance .portrait-copy > :nth-child(4) { transition-delay: 0.65s; }
+.portrait-showcase.has-entrance .portrait-copy > :nth-child(5) { transition-delay: 0.75s; }
+
+.portrait-showcase.has-entrance:not(.is-visible) .portrait-card {
+  opacity: 0;
+}
+
+@media (max-width: 1100px) {
+  .portrait-showcase {
+    --cw: 26vw;
+    --step: 0.38;
+  }
+  .portrait-copy {
+    margin-top: calc(var(--cw) * -0.16);
+  }
+}
+
+@media (max-width: 700px) {
+  .portrait-showcase {
+    --cw: 36vw;
+    --step: 0.56;
+    --max-rotate: 32deg;
+    padding: 18px 0 36px;
+  }
+  .portrait-copy {
+    margin-top: 6px;
+    padding: 0 18px;
+  }
+  .portrait-eyebrow {
+    font-size: 0.68rem;
+    letter-spacing: 0.07em;
+    gap: 7px;
+    margin-bottom: 10px;
+  }
+  .portrait-title {
+    margin-bottom: 14px;
+  }
+  .portrait-description {
+    font-size: 0.96rem;
+    line-height: 1.62;
+    margin-bottom: 20px;
+  }
+  .portrait-cta {
+    gap: 10px;
+  }
+  .portrait-cta .btn {
+    flex: 1 1 100%;
+    padding: 11px 20px;
+  }
+  .portrait-controls {
+    margin-top: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portrait-showcase.has-entrance .portrait-copy > * {
+    transition: none;
+  }
+}

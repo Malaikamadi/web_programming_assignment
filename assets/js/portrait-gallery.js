@@ -1,7 +1,7 @@
 /**
  * Django Girls Sierra Leone: "The Future of Tech Includes Her" portrait panorama.
  *
- * Progressive enhancement over the CSS-only curve in style.css (.portrait-card).
+ * Progressive enhancement over the CSS-only curve in portrait-gallery.css (.portrait-card).
  * The same curve formulas run here on every animation frame so the ring can drift,
  * follow the cursor with depth parallax, be dragged on touch screens and be stepped
  * with the keyboard. Only transform, opacity and perspective-origin change per frame.

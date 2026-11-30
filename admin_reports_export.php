@@ -6,8 +6,9 @@
  * Excludes private mentorship messages and unnecessary member personal data.
  */
 
-require_once __DIR__ . '/includes/auth.php';
-require_once __DIR__ . '/includes/reports.php';
+require_once __DIR__ . '/app/bootstrap.php';
+require_once APP_SERVICES . '/auth.php';
+require_once APP_SERVICES . '/reports.php';
 
 $admin = requireAdmin();
 $db = getDBConnection();

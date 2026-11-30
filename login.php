@@ -5,8 +5,9 @@
  */
 
 $pageTitle = "Login | Member Authentication";
-require_once __DIR__ . '/includes/auth.php';
-require_once __DIR__ . '/includes/icons.php';
+require_once __DIR__ . '/app/bootstrap.php';
+require_once APP_SERVICES . '/auth.php';
+require_once TEMPLATES_DIR . '/layout/icons.php';
 
 startSecureSession();
 
@@ -91,7 +92,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-require_once __DIR__ . '/includes/header.php';
+require_once TEMPLATES_DIR . '/layout/header.php';
 ?>
 
 <main id="main-content" class="auth-page-wrapper">
@@ -181,4 +182,4 @@ require_once __DIR__ . '/includes/header.php';
   </div>
 </main>
 
-<?php require_once __DIR__ . '/includes/footer.php'; ?>
+<?php require_once TEMPLATES_DIR . '/layout/footer.php'; ?>

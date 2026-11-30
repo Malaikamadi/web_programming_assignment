@@ -1,2 +1,0 @@
-# Block direct web access to included PHP partials (Apache 2.4 / XAMPP).
-Require all denied

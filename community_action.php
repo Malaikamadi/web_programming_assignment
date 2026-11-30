@@ -4,8 +4,9 @@
  * POST only, CSRF-protected, requires signed-in member. Uses session user ID only.
  */
 
-require_once __DIR__ . '/includes/auth.php';
-require_once __DIR__ . '/includes/community.php';
+require_once __DIR__ . '/app/bootstrap.php';
+require_once APP_SERVICES . '/auth.php';
+require_once APP_SERVICES . '/community.php';
 
 $user = requireMember();
 requirePost();

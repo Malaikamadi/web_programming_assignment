@@ -1,0 +1,150 @@
+:root {
+  /* Restrained Django Girls Rose & Slate Design System (WCAG AA contrast) */
+  --color-primary: #be123c;              /* Accessible Deep Rose (6.2:1 on white) */
+  --color-primary-bright: #e11d48;       /* Django Girls Rose Accent */
+  --color-primary-hover: #9f1239;        /* Pressed Deep Rose */
+  --color-primary-light: #fff1f2;        /* Soft Rose Blush */
+  --color-primary-border: #fecdd3;       /* Delicate Rose Border */
+  --color-primary-glow: rgba(190, 18, 60, 0.16);
+
+  --color-secondary: #6d28d9;
+  --color-secondary-light: #f5f3ff;
+
+  --color-blush-pink: #f472b6;
+  --color-coral-pink: #fb7185;
+
+  --color-sl-green: #047857;             /* High-contrast Emerald (5.5:1 on white) */
+  --color-sl-green-light: #ecfdf5;
+  --color-sl-green-border: #a7f3d0;
+
+  /* Neutral Palette */
+  --color-dark: #181124;                 /* Midnight Plum Slate */
+  --color-dark-surface: #241a35;
+  --color-gray-900: #1e1b2e;
+  --color-gray-800: #2d2640;
+  --color-gray-700: #3f3b52;
+  --color-gray-600: #555268;             /* Accessible secondary text (7.2:1 on white) */
+  --color-gray-500: #5c5970;             /* Accessible muted label text (6.5:1 on white) */
+  --color-gray-400: #cbd5e1;
+  --color-gray-300: #e2e8f0;
+  --color-gray-200: #f1f5f9;
+  --color-gray-100: #f8fafc;
+  --color-gray-50: #faf8f9;              /* Warm pearl blush background */
+  --color-white: #ffffff;
+
+  /* Feedback Colors */
+  --color-success: #047857;
+  --color-success-bg: #ecfdf5;
+  --color-success-border: #a7f3d0;
+
+  --color-error: #be123c;
+  --color-error-bg: #fff1f2;
+  --color-error-border: #fecdd3;
+
+  --color-warning: #92400e;
+  --color-warning-bg: #fffbeb;
+  
+  /* Typography */
+  --font-main: 'Plus Jakarta Sans', Tahoma, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-hand: 'Caveat', cursive;
+  --font-mono: 'Fira Code', Consolas, Monaco, monospace;
+  
+  /* Border Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+
+  /* Elevated Shadows */
+  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 8px -2px rgba(225, 29, 72, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 10px 20px -3px rgba(225, 29, 72, 0.06), 0 4px 6px -4px rgba(0, 0, 0, 0.03);
+  --shadow-xl: 0 20px 25px -5px rgba(225, 29, 72, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.03);
+  --shadow-glow: 0 8px 20px -4px var(--color-primary-glow);
+
+  /* Transitions */
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Base Reset & Core Styles */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-main);
+  background-color: var(--color-gray-50);
+  color: var(--color-gray-700);
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+a:hover {
+  color: var(--color-primary-hover);
+}
+
+/* SVG Icon Helper */
+.svg-icon {
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.icon-circle {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-lg);
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-primary-border);
+}
+
+/* Layout Containers */
+.container {
+  width: 100%;
+  max-width: 1180px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+.container-narrow {
+  max-width: 760px;
+}
+
+.container-auth {
+  max-width: 500px;
+}
+

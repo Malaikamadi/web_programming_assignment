@@ -5,8 +5,9 @@
  * Always derives member identity from the session, never from form input.
  */
 
-require_once __DIR__ . '/includes/auth.php';
-require_once __DIR__ . '/includes/curriculum.php';
+require_once __DIR__ . '/app/bootstrap.php';
+require_once APP_SERVICES . '/auth.php';
+require_once APP_SERVICES . '/curriculum.php';
 
 $user = requireMember();
 requirePost();

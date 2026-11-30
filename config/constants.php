@@ -85,17 +85,12 @@ if (!defined('DB_NAME')) define('DB_NAME', $dgDbName);
 if (!defined('DB_CHARSET')) define('DB_CHARSET', 'utf8mb4');
 unset($dgMysqlUrl, $dgDbHost, $dgDbPort, $dgDbUser, $dgDbPass, $dgDbName, $dgHostPort);
 
-// Student Details for Assignment 1 Compliance
-// Format required: © [Your First Name] [Your Last Name], [Program], [Semester], [ID], [Year]
-define('STUDENT_FIRST_NAME', 'Alimatu Maliaka');
-define('STUDENT_LAST_NAME', 'Jalloh');
-define('STUDENT_PROGRAM', 'BSC(Hons) Software Engineering with Multimedia');
-define('STUDENT_SEMESTER', 'Semester 5');
-define('STUDENT_ID', '905004463');
-define('STUDENT_YEAR', '2026');
+// Group Project Attribution
+define('PROJECT_GROUP', 'Bsem1202 Group 1');
+define('PROJECT_YEAR', '2026');
 
-// Copyright String
-define('COPYRIGHT_STRING', '© ' . STUDENT_FIRST_NAME . ' ' . STUDENT_LAST_NAME . ', ' . STUDENT_PROGRAM . ', ' . STUDENT_SEMESTER . ', ' . STUDENT_ID . ', ' . STUDENT_YEAR);
+// Footer Copyright String
+define('COPYRIGHT_STRING', '© ' . PROJECT_GROUP);
 
 // Security Settings
 define('SESSION_LIFETIME', 3600); // 1 hour session

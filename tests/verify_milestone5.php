@@ -432,7 +432,7 @@ try {
 
     $raceWorkerCode = sprintf(
         "require %s; \$db = getDBConnection(); \$res = updateUserAccessAtomically(\$db, (int)\$argv[1], (int)\$argv[2], \$argv[3]); echo json_encode(\$res);",
-        var_export($root . '/includes/admin_users.php', true)
+        var_export($root . '/app/services/admin_users.php', true)
     );
     $raceEnv = array_merge($_ENV, getenv(), [
         'DG_DB_HOST' => $dbHost, 'DG_DB_USER' => $dbUser, 'DG_DB_PASS' => $dbPass,

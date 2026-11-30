@@ -1,6 +1,6 @@
 # Django Girls Sierra Leone — Community & Workshop Platform
-**Course:** Web Programming (DCOMP207 / DTECH 206) — Final Project (Milestones 1–6)  
-**Student:** Alimatu Maliaka Jalloh &bull; ID: 905004463  
+**Course:** Web Programming (DCOMP207 / DTECH 206) — Final Group Project  
+**Group:** Bsem1202 Group 1  
 **Program:** BSC(Hons) Software Engineering with Multimedia &bull; Semester 5
 
 ---
@@ -23,12 +23,30 @@ Built directly on the Assignment 1 foundation, this platform uses PHP 8, PDO, an
 
 ```text
 web_programming_assignment/
+├── app/
+│   ├── .htaccess                      # Blocks direct web access on Apache
+│   ├── bootstrap.php                  # Path constants & central config loader
+│   └── services/
+│       ├── auth.php                   # Session, suspension enforcement, requireMember/requireAdmin, CSRF & flash helpers
+│       ├── admin_users.php            # Member search/filters & atomic last-active-admin role/status updates
+│       ├── profile.php                # Profile validation, learning interests & avatar helpers
+│       ├── resources.php              # Resource validation, library filters & recommendations
+│       ├── community.php              # Forum threads/replies, mentor directory & private mentorship helpers
+│       ├── curriculum.php             # Trackable bootcamp curriculum modules & per-member progress helpers
+│       ├── workshops.php              # Shared workshop, lifecycle state, registration & participation queries
+│       ├── reports.php                # Shared engagement window queries, per-workshop aggregates & CSV safety
+│       └── portraits.php              # Homepage 3D portrait panorama data registry
+├── templates/
+│   ├── .htaccess                      # Blocks direct web access on Apache
+│   ├── layout/                        # header.php, footer.php, admin_nav.php, flash.php, icons.php
+│   ├── home/                          # 7 modular homepage section partials
+│   └── dashboard/                     # 6 modular member dashboard tab partials
 ├── assets/
-│   ├── css/style.css                  # Shared Django Girls rose/blush design system
-│   ├── js/main.js                     # Client-side auth form & mobile nav interactions
-│   └── images/                        # Brand logos & Assignment 1 screenshots
+│   ├── css/                           # 12 modular stylesheets loaded in cascade order
+│   ├── js/                            # main.js, dashboard.js, portrait-gallery.js
+│   └── images/                        # Brand logo & AVIF/WebP portrait gallery assets
 ├── config/
-│   ├── constants.php                  # App metadata, DB defaults (with DG_DB_* env overrides) & timezone
+│   ├── constants.php                  # App metadata, DB defaults (with DG_DB_* / MYSQL_* env overrides) & timezone
 │   └── db.php                         # PDO connection, migration runner hook & optional demo seeding
 ├── database/
 │   ├── .htaccess                      # Blocks direct web access on Apache/XAMPP
@@ -36,21 +54,9 @@ web_programming_assignment/
 │   ├── migrate.php                    # CLI migration runner & legacy date report
 │   ├── make_admin.php                 # CLI tool to grant/revoke the admin role
 │   └── schema.sql                     # Fresh-install reference schema snapshot
-├── includes/
-│   ├── .htaccess                      # Blocks direct web access on Apache/XAMPP
-│   ├── auth.php                       # Session, suspension enforcement, requireMember/requireAdmin, CSRF & flash helpers
-│   ├── admin_users.php                # Member search/filters & atomic last-active-admin role/status updates
-│   ├── profile.php                    # Profile validation, learning interests & avatar helpers
-│   ├── resources.php                  # Resource validation, library filters & recommendations
-│   ├── community.php                  # Forum threads/replies, mentor directory & private mentorship helpers
-│   ├── curriculum.php                 # Trackable bootcamp curriculum modules & per-member progress helpers
-│   ├── workshops.php                  # Shared workshop, lifecycle state, registration & participation queries
-│   ├── reports.php                    # Shared engagement window queries, per-workshop aggregates & CSV safety
-│   ├── admin_nav.php                  # Admin section sub-navigation
-│   ├── flash.php                      # Flash message alert renderer
-│   ├── header.php                     # Role-aware site header with avatar/initials & responsive drawer
-│   ├── footer.php                     # Required university copyright footer
-│   └── icons.php                      # Inline SVG icon helper
+├── docker/
+│   ├── .htaccess                      # Blocks direct web access on Apache
+│   └── apache/                        # apache-override.conf & apache-protect.conf
 ├── storage/
 │   ├── .htaccess                      # Blocks direct HTTP access & PHP execution on Apache/XAMPP
 │   └── avatars/                       # Server-generated profile photos (ignored by git)
@@ -62,6 +68,7 @@ web_programming_assignment/
 │   ├── verify_milestone4.php          # Automated CLI verification for Milestone 4
 │   ├── verify_milestone5.php          # Automated CLI verification for Milestone 5
 │   └── verify_milestone6.php          # Automated CLI verification for Milestone 6
+├── Dockerfile                         # Production PHP 8.3 Apache container (0.0.0.0:10000)
 ├── router.php                         # Local PHP built-in server router enforcing storage/ & private dir blocks
 ├── index.php                          # Public homepage & live open-workshop catalogue
 ├── register.php                       # Member registration (CSRF + bcrypt)

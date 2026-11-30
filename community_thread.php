@@ -7,9 +7,10 @@
  */
 
 $pageTitle = "Discussion Thread | Community";
-require_once __DIR__ . '/includes/auth.php';
-require_once __DIR__ . '/includes/community.php';
-require_once __DIR__ . '/includes/icons.php';
+require_once __DIR__ . '/app/bootstrap.php';
+require_once APP_SERVICES . '/auth.php';
+require_once APP_SERVICES . '/community.php';
+require_once TEMPLATES_DIR . '/layout/icons.php';
 
 $user = requireMember();
 $isUserAdmin = isAdmin($user);
@@ -36,7 +37,7 @@ unset($_SESSION['reply_errors'], $_SESSION['reply_old']);
 $flashes = takeFlashes();
 $pageTitle = $thread['title'] . ' | Community';
 
-require_once __DIR__ . '/includes/header.php';
+require_once TEMPLATES_DIR . '/layout/header.php';
 ?>
 
 <main id="main-content" class="section section-bg-light admin-page">
@@ -55,7 +56,7 @@ require_once __DIR__ . '/includes/header.php';
       </div>
     </div>
 
-    <?php require __DIR__ . '/includes/flash.php'; ?>
+    <?php require TEMPLATES_DIR . '/layout/flash.php'; ?>
 
     <?php if ($isHiddenThread && $isUserAdmin): ?>
       <div class="alert alert-info" role="status">
@@ -205,4 +206,4 @@ require_once __DIR__ . '/includes/header.php';
   </div>
 </main>
 
-<?php require_once __DIR__ . '/includes/footer.php'; ?>
+<?php require_once TEMPLATES_DIR . '/layout/footer.php'; ?>

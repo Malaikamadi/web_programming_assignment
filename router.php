@@ -4,9 +4,10 @@
  *   php -S localhost:8000 router.php
  *
  * Enforces the same access restrictions as Apache's .htaccess files so that
- * private directories (storage/, config/, database/, includes/, tests/) and
- * dotfiles can never be fetched or executed directly. Uploaded profile photos
- * are only served through avatar.php with authentication and ownership checks.
+ * private directories (app/, templates/, storage/, config/, database/, docker/,
+ * tests/) and dotfiles can never be fetched or executed directly. Uploaded
+ * profile photos are only served through avatar.php with authentication and
+ * ownership checks.
  */
 
 $rawPath = (string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
@@ -26,7 +27,7 @@ if (strpos($decodedPath, "\0") !== false
 $normalized = '/' . ltrim($decodedPath, '/');
 
 // Block dotfiles (.htaccess, .git, .gitignore), router.php itself, and all private directories
-if (preg_match('#/(?:\.|(?:config|database|includes|storage|tests)(?:/|$))#i', $normalized)
+if (preg_match('#/(?:\.|(?:app|config|database|docker|includes|storage|templates|tests)(?:/|$))#i', $normalized)
     || preg_match('#^/router\.php$#i', $normalized)
 ) {
     http_response_code(403);
@@ -53,7 +54,7 @@ if ($resolved !== false && $docRoot !== false) {
     }
 
     $relative = substr($resolved, strlen($docRoot) + 1);
-    if (preg_match('#^(?:config|database|includes|storage|tests)(?:/|$)#i', $relative)
+    if (preg_match('#^(?:app|config|database|docker|includes|storage|templates|tests)(?:/|$)#i', $relative)
         || strpos($relative, '/.') !== false
         || (isset($relative[0]) && $relative[0] === '.')
         || strcasecmp($relative, 'router.php') === 0

@@ -4,7 +4,8 @@
  * Securely terminates user session, removes cookies, and redirects to login.
  */
 
-require_once __DIR__ . '/includes/auth.php';
+require_once __DIR__ . '/app/bootstrap.php';
+require_once APP_SERVICES . '/auth.php';
 
 startSecureSession();
 

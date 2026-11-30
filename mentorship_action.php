@@ -11,8 +11,9 @@
  *   - Only the assigned mentor can accept or decline a pending request (HTTP 403 otherwise)
  */
 
-require_once __DIR__ . '/includes/auth.php';
-require_once __DIR__ . '/includes/community.php';
+require_once __DIR__ . '/app/bootstrap.php';
+require_once APP_SERVICES . '/auth.php';
+require_once APP_SERVICES . '/community.php';
 
 $user = requireMember();
 requirePost();

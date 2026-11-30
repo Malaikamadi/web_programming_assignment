@@ -6,8 +6,9 @@
  */
 
 $pageTitle = "Manage Resources | Admin";
-require_once __DIR__ . '/includes/auth.php';
-require_once __DIR__ . '/includes/resources.php';
+require_once __DIR__ . '/app/bootstrap.php';
+require_once APP_SERVICES . '/auth.php';
+require_once APP_SERVICES . '/resources.php';
 
 $admin = requireAdmin();
 $db = getDBConnection();
@@ -162,13 +163,13 @@ $resources = fetchAllResourcesForAdmin($db);
 $flashes = takeFlashes();
 $adminTab = 'resources';
 
-require_once __DIR__ . '/includes/header.php';
+require_once TEMPLATES_DIR . '/layout/header.php';
 ?>
 
 <main id="main-content" class="section section-bg-light admin-page">
   <div class="container">
-    <?php require __DIR__ . '/includes/admin_nav.php'; ?>
-    <?php require __DIR__ . '/includes/flash.php'; ?>
+    <?php require TEMPLATES_DIR . '/layout/admin_nav.php'; ?>
+    <?php require TEMPLATES_DIR . '/layout/flash.php'; ?>
 
     <div class="admin-grid">
       <!-- Create or Edit Resource Form -->
@@ -341,4 +342,4 @@ require_once __DIR__ . '/includes/header.php';
   </div>
 </main>
 
-<?php require_once __DIR__ . '/includes/footer.php'; ?>
+<?php require_once TEMPLATES_DIR . '/layout/footer.php'; ?>

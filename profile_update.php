@@ -4,8 +4,9 @@
  * POST only, CSRF-protected. Always updates only the authenticated session user.
  */
 
-require_once __DIR__ . '/includes/auth.php';
-require_once __DIR__ . '/includes/profile.php';
+require_once __DIR__ . '/app/bootstrap.php';
+require_once APP_SERVICES . '/auth.php';
+require_once APP_SERVICES . '/profile.php';
 
 $user = requireMember();
 requirePost();

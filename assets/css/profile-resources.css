@@ -1,0 +1,129 @@
+/* ==========================================================================
+   MILESTONE 2: MEMBER PROFILE AVATARS, BIO & LEARNING INTERESTS
+   ========================================================================== */
+.user-avatar-sm,
+.sidebar-avatar,
+.profile-avatar-large {
+  overflow: hidden;
+}
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 50%;
+}
+
+.profile-bio-box {
+  margin-top: 8px;
+  font-size: 0.9rem;
+  color: var(--color-gray-700);
+  max-width: 640px;
+  line-height: 1.55;
+}
+
+.interest-pill-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.interest-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary-border);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.profile-forms-grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.interest-checkbox-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.interest-checkbox-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid #fce7f3;
+  background: #faf8f9;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--color-gray-900);
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.interest-checkbox-item:hover {
+  border-color: var(--color-primary-border);
+  background: #fff5f7;
+}
+
+.interest-checkbox-item input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+@media (max-width: 992px) {
+  .profile-forms-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .interest-checkbox-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   MILESTONE 3: RESOURCE LIBRARY FILTERS & COMPACT INTEREST TAGS
+   ========================================================================== */
+.interest-pill-sm {
+  padding: 2px 9px;
+  font-size: 0.72rem;
+}
+
+.admin-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.resource-filter-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.resource-filter-field {
+  flex: 1 1 220px;
+}
+
+.resource-filter-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding-bottom: 2px;
+}
+

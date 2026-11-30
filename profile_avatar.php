@@ -5,8 +5,9 @@
  * On any upload/validation failure, the member's existing photo is preserved.
  */
 
-require_once __DIR__ . '/includes/auth.php';
-require_once __DIR__ . '/includes/profile.php';
+require_once __DIR__ . '/app/bootstrap.php';
+require_once APP_SERVICES . '/auth.php';
+require_once APP_SERVICES . '/profile.php';
 
 $user = requireMember();
 requirePost();

@@ -1,7 +1,7 @@
 # Homepage portrait panorama: image assets
 
-These files feed the "The Future of Tech Includes Her" section on `index.php`.
-The portrait list and its text live in `includes/portraits.php`.
+These files feed the "The Future of Tech Includes Her" section on `index.php` (`templates/home/portrait-hero.php`).
+The portrait list and its text live in `app/services/portraits.php`.
 
 ## Current images
 
@@ -23,7 +23,7 @@ it shows a short note saying so. Replace them with approved photos when you have
    ```
    `-metadata none` strips GPS/EXIF data. AVIF is optional; WebP is required.
 4. Copy the files into this folder.
-5. In `includes/portraits.php`, change the record's `file` (e.g. `member-aminata`), write a
+5. In `app/services/portraits.php`, change the record's `file` (e.g. `member-aminata`), write a
    factual `alt` description, set `tone` to the photo's background colour, set
    `placeholder => false`, and record the consent in `credit`.
 
@@ -32,7 +32,7 @@ repeated automatically so the moving ring never shows a gap.
 
 ## Change the motion
 
-On the `data-portrait-gallery` element in `index.php`:
+On the `data-portrait-gallery` element in `templates/home/portrait-hero.php`:
 
 | Attribute | Default | Effect |
 |---|---|---|
@@ -41,4 +41,4 @@ On the `data-portrait-gallery` element in `index.php`:
 | `data-direction` | `left` | `left` or `right`. |
 
 The curve shape (card size, spacing, angle, depth) is set by the custom properties at the
-top of the `.portrait-showcase` rule in `assets/css/style.css`.
+top of the `.portrait-showcase` rule in `assets/css/portrait-gallery.css`.

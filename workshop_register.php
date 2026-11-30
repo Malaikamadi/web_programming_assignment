@@ -4,8 +4,9 @@
  * POST only, CSRF-protected. The member is always taken from the session, never from the form.
  */
 
-require_once __DIR__ . '/includes/auth.php';
-require_once __DIR__ . '/includes/workshops.php';
+require_once __DIR__ . '/app/bootstrap.php';
+require_once APP_SERVICES . '/auth.php';
+require_once APP_SERVICES . '/workshops.php';
 
 $user = requireMember();
 requirePost();

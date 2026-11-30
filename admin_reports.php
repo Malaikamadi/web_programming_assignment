@@ -11,8 +11,9 @@
  */
 
 $pageTitle = "Engagement & Participation Report | Admin";
-require_once __DIR__ . '/includes/auth.php';
-require_once __DIR__ . '/includes/reports.php';
+require_once __DIR__ . '/app/bootstrap.php';
+require_once APP_SERVICES . '/auth.php';
+require_once APP_SERVICES . '/reports.php';
 
 $admin = requireAdmin();
 $db = getDBConnection();
@@ -42,13 +43,13 @@ $exportQuery = http_build_query([
 $flashes = takeFlashes();
 $adminTab = 'reports';
 
-require_once __DIR__ . '/includes/header.php';
+require_once TEMPLATES_DIR . '/layout/header.php';
 ?>
 
 <main id="main-content" class="section section-bg-light admin-page">
   <div class="container">
-    <?php require __DIR__ . '/includes/admin_nav.php'; ?>
-    <?php require __DIR__ . '/includes/flash.php'; ?>
+    <?php require TEMPLATES_DIR . '/layout/admin_nav.php'; ?>
+    <?php require TEMPLATES_DIR . '/layout/flash.php'; ?>
 
     <!-- Report Filters & Admin-Only CSV Export -->
     <div class="dash-card" style="margin-bottom: 24px;" data-report-window="<?php echo e($meta['window']); ?>">
@@ -319,4 +320,4 @@ require_once __DIR__ . '/includes/header.php';
   </div>
 </main>
 
-<?php require_once __DIR__ . '/includes/footer.php'; ?>
+<?php require_once TEMPLATES_DIR . '/layout/footer.php'; ?>
