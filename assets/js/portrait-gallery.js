@@ -134,8 +134,9 @@
     lastTime = now;
 
     const targetSpeed = playing ? (hovering || focused ? config.hoverFactor : 1) : 0;
-    speed += (targetSpeed - speed) * (1 - Math.exp(-dt * 2.4));
-    if (Math.abs(targetSpeed - speed) < 0.001) speed = targetSpeed;
+    const rate = playing ? 3.2 : 8.5;
+    speed += (targetSpeed - speed) * (1 - Math.exp(-dt * rate));
+    if (Math.abs(targetSpeed - speed) < 0.002) speed = targetSpeed;
 
     if (!dragging) {
       phase += (config.direction * speed * dt) / config.loopSeconds;

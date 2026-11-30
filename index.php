@@ -73,7 +73,7 @@ require_once __DIR__ . '/includes/header.php';
               width="640"
               height="800"
               alt="<?php echo $portrait['decorative'] ? '' : e($portrait['alt']); ?>"
-              loading="<?php echo $isInitiallyVisible ? 'eager' : 'lazy'; ?>"
+              loading="eager"
               <?php echo $isInitiallyVisible ? 'fetchpriority="high"' : ''; ?>
               decoding="async"
               draggable="false"
