@@ -15,13 +15,75 @@ if (!defined('APP_TAGLINE')) define('APP_TAGLINE', 'Inspiring and Empowering Wom
 if (!defined('APP_ORG')) define('APP_ORG', 'Django Girls Freetown Chapter');
 if (!defined('APP_URL')) define('APP_URL', getenv('DG_APP_URL') !== false ? rtrim((string)getenv('DG_APP_URL'), '/') : 'http://localhost/djangogirls');
 
-// Database Configuration (Overridable via DG_DB_* environment variables or non-committed config/local.php)
-if (!defined('DB_HOST')) define('DB_HOST', getenv('DG_DB_HOST') !== false ? getenv('DG_DB_HOST') : 'localhost');
-if (!defined('DB_PORT')) define('DB_PORT', getenv('DG_DB_PORT') !== false ? (string)getenv('DG_DB_PORT') : '3306');
-if (!defined('DB_USER')) define('DB_USER', getenv('DG_DB_USER') !== false ? getenv('DG_DB_USER') : 'root');
-if (!defined('DB_PASS')) define('DB_PASS', getenv('DG_DB_PASS') !== false ? getenv('DG_DB_PASS') : '');
-if (!defined('DB_NAME')) define('DB_NAME', getenv('DG_DB_NAME') !== false ? getenv('DG_DB_NAME') : 'djangogirls_sl');
+// Database Configuration (Overridable via DG_DB_* / MYSQL_* environment variables,
+// a mysql:// URL, or non-committed config/local.php).
+// Render's private MySQL service does not inject its variables into the web
+// service automatically. Set them on the web service (see the resolver below).
+if (!function_exists('dgEnv')) {
+    /**
+     * Environment value, or null when the variable is unset.
+     * An explicit empty string is kept so blank passwords still count as set.
+     */
+    function dgEnv(string $key): ?string
+    {
+        $value = getenv($key);
+        return $value === false ? null : (string)$value;
+    }
+
+    /**
+     * @return array{host: string, port: ?string, user: ?string, pass: ?string, name: ?string}|null
+     */
+    function dgMysqlUrl(): ?array
+    {
+        foreach (['DG_DATABASE_URL', 'MYSQL_URL', 'DATABASE_URL'] as $key) {
+            $url = dgEnv($key);
+            if ($url === null || !str_starts_with($url, 'mysql://')) {
+                continue;
+            }
+            $parts = parse_url($url);
+            if (!is_array($parts) || empty($parts['host'])) {
+                continue;
+            }
+            $name = isset($parts['path']) ? ltrim((string)$parts['path'], '/') : '';
+            $name = explode('?', $name, 2)[0];
+            return [
+                'host' => (string)$parts['host'],
+                'port' => isset($parts['port']) ? (string)$parts['port'] : null,
+                'user' => isset($parts['user']) ? rawurldecode((string)$parts['user']) : null,
+                'pass' => array_key_exists('pass', $parts) ? rawurldecode((string)$parts['pass']) : null,
+                'name' => $name !== '' ? $name : null,
+            ];
+        }
+        return null;
+    }
+}
+
+$dgMysqlUrl = function_exists('dgMysqlUrl') ? dgMysqlUrl() : null;
+$dgDbHost = dgEnv('DG_DB_HOST') ?? dgEnv('MYSQL_HOST') ?? ($dgMysqlUrl['host'] ?? 'localhost');
+$dgDbPort = dgEnv('DG_DB_PORT') ?? dgEnv('MYSQL_PORT') ?? ($dgMysqlUrl['port'] ?? null);
+if ($dgDbPort === null && preg_match('/^(.+):(\d+)$/', $dgDbHost, $dgHostPort)) {
+    // Render shows a private address as "service-name:3306". PDO wants those split.
+    $dgDbHost = $dgHostPort[1];
+    $dgDbPort = $dgHostPort[2];
+}
+$dgDbPort = $dgDbPort ?? '3306';
+$dgDbUser = dgEnv('DG_DB_USER') ?? dgEnv('MYSQL_USER') ?? ($dgMysqlUrl['user'] ?? 'root');
+$dgDbPass = dgEnv('DG_DB_PASS');
+if ($dgDbPass === null) {
+    $dgDbPass = dgEnv('MYSQL_PASSWORD');
+}
+if ($dgDbPass === null) {
+    $dgDbPass = $dgMysqlUrl['pass'] ?? '';
+}
+$dgDbName = dgEnv('DG_DB_NAME') ?? dgEnv('MYSQL_DATABASE') ?? ($dgMysqlUrl['name'] ?? 'djangogirls_sl');
+
+if (!defined('DB_HOST')) define('DB_HOST', $dgDbHost);
+if (!defined('DB_PORT')) define('DB_PORT', (string)$dgDbPort);
+if (!defined('DB_USER')) define('DB_USER', $dgDbUser);
+if (!defined('DB_PASS')) define('DB_PASS', $dgDbPass);
+if (!defined('DB_NAME')) define('DB_NAME', $dgDbName);
 if (!defined('DB_CHARSET')) define('DB_CHARSET', 'utf8mb4');
+unset($dgMysqlUrl, $dgDbHost, $dgDbPort, $dgDbUser, $dgDbPass, $dgDbName, $dgHostPort);
 
 // Student Details for Assignment 1 Compliance
 // Format required: © [Your First Name] [Your Last Name], [Program], [Semester], [ID], [Year]

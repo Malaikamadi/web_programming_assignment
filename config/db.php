@@ -82,11 +82,16 @@ function getDBConnection(): PDO
             exit(1);
         }
 
+        $localDatabase = in_array(DB_HOST, ['localhost', '127.0.0.1', '::1'], true);
+        $hint = $localDatabase
+            ? 'Please make sure MySQL is running in your XAMPP Control Panel. Details were written to the PHP error log.'
+            : 'Check that DG_DB_HOST is the private MySQL hostname (same Render region), and that DG_DB_NAME, DG_DB_USER, and DG_DB_PASS match that database. Details were written to the PHP error log.';
+
         http_response_code(500);
         die("<div style='font-family: Tahoma, sans-serif; padding: 20px; background: #fee2e2; border: 1px solid #ef4444; color: #991b1b; border-radius: 8px; margin: 20px;'>
             <h3>Database Connection Error</h3>
             <p>The application could not connect to or prepare its database.</p>
-            <p><strong>Note:</strong> Please make sure MySQL is running in your XAMPP Control Panel. Details were written to the PHP error log.</p>
+            <p><strong>Note:</strong> " . htmlspecialchars($hint, ENT_QUOTES, 'UTF-8') . "</p>
         </div>");
     }
 }

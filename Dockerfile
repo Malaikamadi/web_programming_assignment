@@ -19,6 +19,15 @@ RUN sed -i 's/:\*80/:*10000/g' /etc/apache2/sites-available/000-default.conf
 # Copy application source
 COPY . /var/www/html/
 
+# Forward database settings from the container environment into PHP.
+# Render injects these at runtime; without PassEnv, Apache may hide them.
+RUN printf '%s\n' \
+    'PassEnv DG_APP_URL DG_SEED_DEMO_DATA DG_AVATAR_DIR' \
+    'PassEnv DG_DB_HOST DG_DB_PORT DG_DB_USER DG_DB_PASS DG_DB_NAME DG_DATABASE_URL' \
+    'PassEnv MYSQL_HOST MYSQL_PORT MYSQL_USER MYSQL_PASSWORD MYSQL_DATABASE MYSQL_URL DATABASE_URL' \
+    > /etc/apache2/conf-available/pass-env.conf \
+    && a2enconf pass-env
+
 # Ensure .htaccess files are respected
 RUN a2enconf "security"
 # Enable overrides for the application root
