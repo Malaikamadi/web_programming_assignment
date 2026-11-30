@@ -193,8 +193,8 @@
       .map((_, i) => ({ i, d: Math.abs(cardOffset(i)) }))
       .sort((a, b) => a.d - b.d);
     const delays = new Array(count).fill(0);
-    order.forEach((entry, rank) => { delays[entry.i] = 160 + rank * 85; });
-    intro = { start: performance.now(), delays, duration: 1300, total: 160 + count * 85 + 1300 };
+    order.forEach((entry, rank) => { delays[entry.i] = 60 + rank * 55; });
+    intro = { start: performance.now(), delays, duration: 950, total: 60 + count * 55 + 950 };
   }
 
   function setPlaying(next) {
@@ -359,9 +359,19 @@
   /* Init */
   readGeometry();
   section.classList.add('is-enhanced');
-  pendingIntro = !reduce && !inView && section.getBoundingClientRect().top > window.innerHeight * 0.9;
-  if (pendingIntro) section.classList.add('has-entrance');
-  else section.classList.add('is-visible');
+  const startsBelowFold = section.getBoundingClientRect().top > window.innerHeight * 0.9;
+  if (!reduce) {
+    if (startsBelowFold && 'IntersectionObserver' in window) {
+      pendingIntro = true;
+      section.classList.add('has-entrance');
+    } else {
+      // Hero starts above the fold: reveal smoothly without hiding LCP text
+      section.classList.add('is-visible');
+      startIntro();
+    }
+  } else {
+    section.classList.add('is-visible');
+  }
   setPlaying(playing);
   layout(performance.now());
   wake();

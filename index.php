@@ -37,129 +37,13 @@ require_once __DIR__ . '/includes/header.php';
 
 <main id="main-content">
 
+<?php $hasPortraitHero = !empty($portraits); ?>
+<?php if ($hasPortraitHero): ?>
 <!-- ==========================================================================
-     HERO SECTION
-     ========================================================================== -->
-<section class="hero-section" id="home">
-  <div class="container hero-grid">
-    
-    <!-- Hero Text Content -->
-    <div class="hero-content">
-      <div class="hero-badge">
-        <?php echo renderIcon('sparkle', '', 14); ?>
-        <span>Sierra Leone Women in Tech Initiative</span>
-      </div>
-      
-      <h1 class="hero-title">
-        Igniting the Future of Tech for Women in <span class="text-gradient">Sierra Leone</span>
-      </h1>
-      
-      <p class="hero-description">
-        Django Girls Freetown is a non-profit volunteer initiative organizing free, hands-on programming bootcamps. We empower young Sierra Leonean women with practical coding skills, dedicated mentorship, and the confidence to innovate in our digital economy.
-      </p>
-
-      <div class="hero-cta-group">
-        <?php if ($isLoggedIn): ?>
-          <a href="dashboard.php" class="btn btn-primary btn-lg">
-            <span>Go to Your Dashboard</span>
-            <?php echo renderIcon('arrow-right', '', 16); ?>
-          </a>
-        <?php else: ?>
-          <a href="register.php" class="btn btn-primary btn-lg">
-            <span>Join the Workshop (Sign Up)</span>
-            <?php echo renderIcon('arrow-right', '', 16); ?>
-          </a>
-          <a href="login.php" class="btn btn-secondary btn-lg">Member Login</a>
-        <?php endif; ?>
-      </div>
-
-      <div class="hero-trust-row">
-        <div class="trust-item">
-          <span class="trust-icon-box"><?php echo renderIcon('check', '', 11); ?></span>
-          <span>100% Free Workshops</span>
-        </div>
-        <div class="trust-item">
-          <span class="trust-icon-box"><?php echo renderIcon('check', '', 11); ?></span>
-          <span>Hands-On Coding</span>
-        </div>
-        <div class="trust-item">
-          <span class="trust-icon-box"><?php echo renderIcon('check', '', 11); ?></span>
-          <span>Beginners Welcome</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Hero Interactive Code Visual Showcase -->
-    <div class="hero-card-showcase">
-      <div class="hero-visual-card">
-        <div class="visual-top-bar">
-          <div class="code-dots">
-            <span></span><span></span><span></span>
-          </div>
-          <span class="tech-tag">python3 manage.py runserver</span>
-        </div>
-
-        <div class="hero-code-block">
-          <span class="code-comment"># Welcome to Django Girls Sierra Leone</span><br>
-          <span class="code-keyword">from</span> djangogirls.freetown <span class="code-keyword">import</span> EmpowerWomen<br><br>
-          <span class="code-keyword">class</span> <span class="code-func">SierraLeoneanDeveloper</span>:<br>
-          &nbsp;&nbsp;<span class="code-keyword">def</span> <span class="code-func">__init__</span>(self, name):<br>
-          &nbsp;&nbsp;&nbsp;&nbsp;self.name = name<br>
-          &nbsp;&nbsp;&nbsp;&nbsp;self.skills = [<span class="code-string">"HTML5"</span>, <span class="code-string">"CSS3"</span>, <span class="code-string">"Python"</span>, <span class="code-string">"Django"</span>]<br>
-          &nbsp;&nbsp;&nbsp;&nbsp;self.ready_to_build = <span class="code-keyword">True</span><br><br>
-          <span class="code-comment"># Build your first web application in 1 day!</span><br>
-          future_coder = <span class="code-func">SierraLeoneanDeveloper</span>(<span class="code-string">"You"</span>)<br>
-          <span class="code-func">print</span>(<span class="code-string">f"Building the future: {future_coder.skills}"</span>)
-        </div>
-
-        <div class="visual-footer-stats">
-          <div class="visual-stat-box">
-            <div class="visual-stat-number"><?php echo $platformStats['open']; ?></div>
-            <div class="visual-stat-label">Open Workshops</div>
-          </div>
-          <div class="visual-stat-box">
-            <div class="visual-stat-number">100%</div>
-            <div class="visual-stat-label">Free &amp; Inclusive</div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-  </div>
-</section>
-
-<!-- ==========================================================================
-     LIVE PLATFORM STATS BAR
-     ========================================================================== -->
-<section class="stats-section" aria-label="Platform statistics">
-  <div class="container">
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-value"><?php echo $platformStats['members']; ?></div>
-        <div class="stat-label">Registered Members</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value"><?php echo $platformStats['open']; ?></div>
-        <div class="stat-label">Open Workshops</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value"><?php echo $platformStats['resources']; ?></div>
-        <div class="stat-label">Curated Resources</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value">100%</div>
-        <div class="stat-label">Free &amp; Beginner-Friendly</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<?php if (!empty($portraits)): ?>
-<!-- ==========================================================================
-     PORTRAIT PANORAMA: THE FUTURE OF TECH INCLUDES HER
+     HERO PORTRAIT PANORAMA: THE FUTURE OF TECH INCLUDES HER
      Portrait data: includes/portraits.php. Motion: assets/js/portrait-gallery.js
      ========================================================================== -->
-<section class="portrait-showcase" id="future-of-tech" aria-labelledby="portraitShowcaseTitle">
+<section class="portrait-showcase" id="home" aria-labelledby="portraitShowcaseTitle">
   <div
     class="portrait-stage"
     data-portrait-gallery
@@ -173,6 +57,7 @@ require_once __DIR__ . '/includes/header.php';
     <ul class="portrait-track">
       <?php $portraitCenter = (count($portraits) - 1) / 2; ?>
       <?php foreach ($portraits as $index => $portrait): ?>
+        <?php $isInitiallyVisible = abs($index - $portraitCenter) <= 3.5; ?>
         <li
           class="portrait-card"
           style="--k: <?php echo sprintf('%.1F', $index - $portraitCenter); ?>; --tone: <?php echo e($portrait['tone']); ?>; --focus: <?php echo e($portrait['focus']); ?>;"
@@ -188,7 +73,8 @@ require_once __DIR__ . '/includes/header.php';
               width="640"
               height="800"
               alt="<?php echo $portrait['decorative'] ? '' : e($portrait['alt']); ?>"
-              loading="lazy"
+              loading="<?php echo $isInitiallyVisible ? 'eager' : 'lazy'; ?>"
+              <?php echo $isInitiallyVisible ? 'fetchpriority="high"' : ''; ?>
               decoding="async"
               draggable="false"
             >
@@ -203,7 +89,7 @@ require_once __DIR__ . '/includes/header.php';
       <span class="portrait-flag" aria-hidden="true"></span>
       <span>Empowering Women Through Technology</span>
     </p>
-    <h2 class="portrait-title" id="portraitShowcaseTitle">The Future of Tech <em>Includes Her.</em></h2>
+    <h1 class="portrait-title" id="portraitShowcaseTitle">The Future of Tech <em>Includes Her.</em></h1>
     <p class="portrait-description">
       We are building a community of confident, creative and empowered women who are shaping the future of technology in Sierra Leone. Together, we learn, build, innovate and create opportunities for the next generation.
     </p>
@@ -241,6 +127,129 @@ require_once __DIR__ . '/includes/header.php';
 </section>
 <script src="assets/js/portrait-gallery.js" defer></script>
 <?php endif; ?>
+
+<!-- ==========================================================================
+     LIVE PLATFORM STATS BAR
+     ========================================================================== -->
+<section class="stats-section" aria-label="Platform statistics">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value"><?php echo $platformStats['members']; ?></div>
+        <div class="stat-label">Registered Members</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value"><?php echo $platformStats['open']; ?></div>
+        <div class="stat-label">Open Workshops</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value"><?php echo $platformStats['resources']; ?></div>
+        <div class="stat-label">Curated Resources</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">100%</div>
+        <div class="stat-label">Free &amp; Beginner-Friendly</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================================================
+     INITIATIVE & INTERACTIVE CODE SHOWCASE
+     ========================================================================== -->
+<section class="hero-section" id="<?php echo $hasPortraitHero ? 'initiative' : 'home'; ?>">
+  <div class="container hero-grid">
+    
+    <!-- Initiative Text Content -->
+    <div class="hero-content">
+      <div class="hero-badge">
+        <?php echo renderIcon('sparkle', '', 14); ?>
+        <span>Sierra Leone Women in Tech Initiative</span>
+      </div>
+      
+      <?php if ($hasPortraitHero): ?>
+        <h2 class="hero-title">
+          Igniting the Future of Tech for Women in <span class="text-gradient">Sierra Leone</span>
+        </h2>
+      <?php else: ?>
+        <h1 class="hero-title">
+          Igniting the Future of Tech for Women in <span class="text-gradient">Sierra Leone</span>
+        </h1>
+      <?php endif; ?>
+      
+      <p class="hero-description">
+        Django Girls Freetown is a non-profit volunteer initiative organizing free, hands-on programming bootcamps. We empower young Sierra Leonean women with practical coding skills, dedicated mentorship, and the confidence to innovate in our digital economy.
+      </p>
+
+      <div class="hero-cta-group">
+        <?php if ($isLoggedIn): ?>
+          <a href="dashboard.php" class="btn btn-primary btn-lg">
+            <span>Go to Your Dashboard</span>
+            <?php echo renderIcon('arrow-right', '', 16); ?>
+          </a>
+        <?php else: ?>
+          <a href="register.php" class="btn btn-primary btn-lg">
+            <span>Join the Workshop (Sign Up)</span>
+            <?php echo renderIcon('arrow-right', '', 16); ?>
+          </a>
+          <a href="login.php" class="btn btn-secondary btn-lg">Member Login</a>
+        <?php endif; ?>
+      </div>
+
+      <div class="hero-trust-row">
+        <div class="trust-item">
+          <span class="trust-icon-box"><?php echo renderIcon('check', '', 11); ?></span>
+          <span>100% Free Workshops</span>
+        </div>
+        <div class="trust-item">
+          <span class="trust-icon-box"><?php echo renderIcon('check', '', 11); ?></span>
+          <span>Hands-On Coding</span>
+        </div>
+        <div class="trust-item">
+          <span class="trust-icon-box"><?php echo renderIcon('check', '', 11); ?></span>
+          <span>Beginners Welcome</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Code Visual Showcase -->
+    <div class="hero-card-showcase">
+      <div class="hero-visual-card">
+        <div class="visual-top-bar">
+          <div class="code-dots">
+            <span></span><span></span><span></span>
+          </div>
+          <span class="tech-tag">python3 manage.py runserver</span>
+        </div>
+
+        <div class="hero-code-block">
+          <span class="code-comment"># Welcome to Django Girls Sierra Leone</span><br>
+          <span class="code-keyword">from</span> djangogirls.freetown <span class="code-keyword">import</span> EmpowerWomen<br><br>
+          <span class="code-keyword">class</span> <span class="code-func">SierraLeoneanDeveloper</span>:<br>
+          &nbsp;&nbsp;<span class="code-keyword">def</span> <span class="code-func">__init__</span>(self, name):<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;self.name = name<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;self.skills = [<span class="code-string">"HTML5"</span>, <span class="code-string">"CSS3"</span>, <span class="code-string">"Python"</span>, <span class="code-string">"Django"</span>]<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;self.ready_to_build = <span class="code-keyword">True</span><br><br>
+          <span class="code-comment"># Build your first web application in 1 day!</span><br>
+          future_coder = <span class="code-func">SierraLeoneanDeveloper</span>(<span class="code-string">"You"</span>)<br>
+          <span class="code-func">print</span>(<span class="code-string">f"Building the future: {future_coder.skills}"</span>)
+        </div>
+
+        <div class="visual-footer-stats">
+          <div class="visual-stat-box">
+            <div class="visual-stat-number"><?php echo $platformStats['open']; ?></div>
+            <div class="visual-stat-label">Open Workshops</div>
+          </div>
+          <div class="visual-stat-box">
+            <div class="visual-stat-number">100%</div>
+            <div class="visual-stat-label">Free &amp; Inclusive</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
 
 <!-- ==========================================================================
      ABOUT DJANGO GIRLS SIERRA LEONE
